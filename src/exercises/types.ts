@@ -22,6 +22,8 @@ export interface Exercise {
   /** bones the exporter keeps the muscles out of */
   solids: string[]
   /** target is in the GLB's Y-up space; the render fields are only for the exporter's check images */
+  /** plain blocks such as a wall or a bench: size and centre in metres, in the GLB's Y-up space */
+  props?: { box: number[]; at: number[] }[]
   camera: { target: number[]; direction: number[]; distance: number }
   phases: Phase[]
   mistakes: { title: string; text: string }[]

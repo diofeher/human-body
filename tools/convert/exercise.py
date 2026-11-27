@@ -298,8 +298,10 @@ def free_pose(p):
     # `roll` turns the lying body about its long axis, to put it on one side
     pitch = axis_rot((0, 1, 0), value('body', 'roll')) @ rot(value('body', 'pitch'))
     segment = {'shoulder': 'trunk', 'hip': 'trunk', 'ball': 'toes'}[anchor['joint']]
+    # `endAt` lets the fixed joint travel in a straight line, as in a wall sit or a dip
+    at = lerp(np.array(anchor['at'], float), np.array(anchor.get('endAt', anchor['at']), float), depth)
     def world_for(point):
-        return about(pitch, point, lerp(point, np.array(anchor['at'], float), into))
+        return about(pitch, point, lerp(point, at, into))
     # planted feet need the world first; they are only used with an anchor on the trunk
     assert 'plant' not in MOTION or segment == 'trunk'
     inverse = np.linalg.inv(world_for(joint))
@@ -326,11 +328,30 @@ def free_pose(p):
         lower = upper @ move(-value(arm, 'elbow'), ELBOW, ELBOW)
         radius = lower @ pronation(value(arm, 'pronation'))
         hand = radius @ move(-value(arm, 'wrist'), WRIST, WRIST)
+        elbow_flex, shoulder_flex = value(arm, 'elbow'), value(arm, 'shoulder')
+        if 'wrist' in MOTION.get('plant', {}):
+            # hands fixed on a surface: palms down, fingers forward
+            x, y, z = MOTION['plant']['wrist']
+            target = apply(inverse, np.array([x, y, z]))
+            r_upper, r_lower, _, bent, wrist = reach_arm(SHOULDER, lerp(WRIST, target, into), inverse[:3, :3])
+            elbow_flex = angle_between(bent - SHOULDER, wrist - bent)
+            shoulder_flex = angle_between(bent - SHOULDER, np.array([0.0, 0, -1]))
+            flat = inverse[:3, :3] @ axis_rot((0, 1, 0), 180) @ rot(-90) @ rot(25)
+            def part(r):
+                q = Matrix(r.tolist()).to_quaternion()
+                return np.array(Matrix.Identity(3).to_quaternion().slerp(q, into).to_matrix())
+            upper = about(part(r_upper), SHOULDER, SHOULDER)
+            lower = about(part(r_lower), ELBOW, apply(upper, ELBOW))
+            def palm_error(degrees):
+                palm = r_lower @ pronation(degrees)[:3, :3] @ np.array([0.0, -1, 0])
+                return angle_between(palm, flat @ np.array([0.0, -1, 0]))
+            radius = lower @ pronation(min(range(-180, 181), key=palm_error) * into)
+            hand = about(part(flat), WRIST, apply(radius, WRIST))
         sides[side] = {'foot': t_foot, 'toes': t_toes, 'shank': t_shank, 'thigh': t_thigh,
                        'patella': t_thigh @ move(knee_flex * 0.7, KNEE, KNEE), 'trunk': np.eye(4),
                        'arm': upper, 'ulna': lower, 'radius': radius, 'hand': hand}
-        angles_by_side[side] = {'Quadril': hip_flex, 'Joelho': knee_flex, 'Ombro': value(arm, 'shoulder'),
-                                'Cotovelo': value(arm, 'elbow'), 'Tornozelo': value(leg, 'dorsiflexion'),
+        angles_by_side[side] = {'Quadril': hip_flex, 'Joelho': knee_flex, 'Ombro': shoulder_flex,
+                                'Cotovelo': elbow_flex, 'Tornozelo': value(leg, 'dorsiflexion'),
                                 'Abdução': value(leg, 'abduction')}
     world = world_for(apply(sides['r'][segment], joint))
     return sides, world, {label: angles_by_side['r'][label] for label in MOTION['readout']}
@@ -595,6 +616,13 @@ if renders:
     for o in bone_objects.values():
         o.color = (0.85, 0.82, 0.72, 1)
     mirror = np.array([-1.0, 1, 1])
+    for n, prop in enumerate(EX.get('props', [])):  # boxes given in the browser's Y-up space
+        (w, h, d), (px, py, pz) = prop['box'], prop['at']
+        corners = [(px + i * w / 2, -pz + j * d / 2, py + k * h / 2) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
+        faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        mesh = bpy.data.meshes.new(f'prop{n}')
+        mesh.from_pydata(corners, [], faces)
+        add(f'prop{n}', mesh).color = (0.45, 0.5, 0.58, 1)
     copies = {}
     def duplicate(key, source, flip):
         mesh = source.data.copy()
@@ -655,7 +683,7 @@ if renders:
         put(o, rest_bones[key])
     for piece in pieces:
         put(piece['object'], piece['trunk_rest'])
-    for o in list(copies.values()) + [cam]:
+    for o in list(copies.values()) + [cam] + [bpy.data.objects[f'prop{n}'] for n in range(len(EX.get('props', [])))]:
         bpy.data.objects.remove(o)
 
 # ---- export ----

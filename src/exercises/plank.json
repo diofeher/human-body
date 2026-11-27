@@ -1,0 +1,217 @@
+{
+ "id": "prancha",
+ "name": "Prancha",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r"
+  ],
+  "anchor": {
+   "joint": "shoulder",
+   "at": [
+    -0.165,
+    -0.45,
+    0.34
+   ]
+  },
+  "start": {
+   "body": {
+    "pitch": 80.5
+   },
+   "leg": {
+    "hip": 20,
+    "knee": 30,
+    "toes": 90
+   },
+   "arm": {
+    "shoulder": 80.5,
+    "elbow": 90,
+    "pronation": 160
+   }
+  },
+  "end": {
+   "body": {
+    "pitch": 80.5
+   },
+   "leg": {
+    "hip": 0,
+    "knee": 0,
+    "toes": 80.5
+   },
+   "arm": {
+    "shoulder": 80.5,
+    "elbow": 90,
+    "pronation": 160
+   }
+  },
+  "readout": [
+   "Quadril",
+   "Joelho"
+  ]
+ },
+ "solids": [
+  "Hip bone.r",
+  "Femur.r",
+  "Tibia.r",
+  "Fibula.r",
+  "Patella.r",
+  "Calcaneus.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.3,
+   0
+  ],
+  "direction": [
+   -1,
+   0.25,
+   0.45
+  ],
+  "distance": 3.8,
+  "renderScale": 2.2,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "quarter": [
+    -0.7,
+    -0.6,
+    0.35
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Apoio",
+   "seconds": 1.5,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Antebraços no chão, cotovelos embaixo dos ombros.",
+    "Joelhos apoiados."
+   ]
+  },
+  {
+   "id": "entrada",
+   "label": "Entrada",
+   "seconds": 1.5,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Estique as pernas e tire os joelhos do chão."
+   ]
+  },
+  {
+   "id": "sustentacao",
+   "label": "Sustentação",
+   "seconds": 5,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Corpo em linha dos ombros aos tornozelos.",
+    "Contraia o abdômen e os glúteos e respire."
+   ]
+  },
+  {
+   "id": "saida",
+   "label": "Saída",
+   "seconds": 1.5,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Apoie os joelhos com controle."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Quadril caindo",
+   "text": "Contraia o abdômen e os glúteos; pare se não conseguir manter."
+  },
+  {
+   "title": "Quadril muito alto",
+   "text": "Alinhe o quadril com os ombros."
+  },
+  {
+   "title": "Prender a respiração",
+   "text": "Respire de forma contínua enquanto segura."
+  }
+ ],
+ "groups": [
+  {
+   "id": "abdomen",
+   "label": "Abdômen",
+   "role": "principal",
+   "note": "Impede que o quadril caia.",
+   "pieces": [
+    {
+     "name": "Rectus abdominis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "External abdominal oblique muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Internal abdominal oblique muscle",
+     "kind": "trunk"
+    }
+   ]
+  },
+  {
+   "id": "transverso",
+   "label": "Transverso do abdômen",
+   "role": "apoio",
+   "note": "Ajuda a firmar o tronco.",
+   "pieces": [
+    {
+     "name": "Transversus abdominis muscle",
+     "kind": "trunk"
+    }
+   ]
+  },
+  {
+   "id": "gluteo",
+   "label": "Glúteo máximo",
+   "role": "apoio",
+   "note": "Mantém o quadril estendido.",
+   "pieces": [
+    {
+     "name": "Gluteus maximus muscle",
+     "kind": "hipFemur"
+    }
+   ]
+  },
+  {
+   "id": "quadriceps",
+   "label": "Quadríceps",
+   "role": "apoio",
+   "note": "Mantêm os joelhos esticados.",
+   "pieces": [
+    {
+     "name": "Rectus femoris muscle",
+     "kind": "rectus"
+    },
+    {
+     "name": "Vastus lateralis muscle",
+     "kind": "vasti"
+    },
+    {
+     "name": "Vastus medialis muscle",
+     "kind": "vasti"
+    },
+    {
+     "name": "Vastus intermedius muscle",
+     "kind": "vasti"
+    }
+   ]
+  }
+ ],
+ "asset": "plank"
+}

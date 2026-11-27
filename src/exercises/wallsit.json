@@ -1,0 +1,182 @@
+{
+ "id": "cadeirinha",
+ "name": "Cadeirinha",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r"
+  ],
+  "anchor": {
+   "joint": "shoulder",
+   "at": [
+    -0.165,
+    0.022,
+    1.19
+   ],
+   "endAt": [
+    -0.165,
+    0.022,
+    0.99
+   ]
+  },
+  "plant": {
+   "ankle": [
+    -0.4,
+    0.072
+   ]
+  },
+  "start": {},
+  "end": {},
+  "readout": [
+   "Quadril",
+   "Joelho"
+  ]
+ },
+ "solids": [
+  "Hip bone.r",
+  "Femur.r",
+  "Tibia.r",
+  "Fibula.r",
+  "Patella.r",
+  "Calcaneus.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.7,
+   0.12
+  ],
+  "direction": [
+   -1,
+   0.25,
+   0.45
+  ],
+  "distance": 3.7,
+  "renderScale": 2.0,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "quarter": [
+    -0.7,
+    -0.6,
+    0.35
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Apoio",
+   "seconds": 1,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Costas apoiadas na parede, pés à frente, na largura do quadril."
+   ]
+  },
+  {
+   "id": "descida",
+   "label": "Descida",
+   "seconds": 2,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Deslize as costas pela parede.",
+    "Desça até onde conseguir, no máximo com as coxas paralelas ao chão."
+   ]
+  },
+  {
+   "id": "sustentacao",
+   "label": "Sustentação",
+   "seconds": 4,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Segure respirando normalmente.",
+    "Joelhos sobre os tornozelos; peso no pé inteiro."
+   ]
+  },
+  {
+   "id": "subida",
+   "label": "Subida",
+   "seconds": 2,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Empurre o chão e deslize de volta."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Joelhos muito à frente dos pés",
+   "text": "Afaste mais os pés da parede."
+  },
+  {
+   "title": "Prender a respiração",
+   "text": "Respire de forma contínua enquanto segura."
+  },
+  {
+   "title": "Apoiar as mãos nas coxas",
+   "text": "Deixe os braços soltos ou cruzados."
+  }
+ ],
+ "groups": [
+  {
+   "id": "quadriceps",
+   "label": "Quadríceps",
+   "role": "principal",
+   "note": "Seguram os joelhos dobrados.",
+   "pieces": [
+    {
+     "name": "Rectus femoris muscle",
+     "kind": "rectus"
+    },
+    {
+     "name": "Vastus lateralis muscle",
+     "kind": "vasti"
+    },
+    {
+     "name": "Vastus medialis muscle",
+     "kind": "vasti"
+    },
+    {
+     "name": "Vastus intermedius muscle",
+     "kind": "vasti"
+    }
+   ]
+  },
+  {
+   "id": "gluteo",
+   "label": "Glúteo máximo",
+   "role": "apoio",
+   "note": "Ajuda a sustentar o quadril.",
+   "pieces": [
+    {
+     "name": "Gluteus maximus muscle",
+     "kind": "hipFemur"
+    }
+   ]
+  }
+ ],
+ "asset": "wallsit",
+ "props": [
+  {
+   "box": [
+    0.9,
+    1.7,
+    0.08
+   ],
+   "at": [
+    0,
+    0.85,
+    -0.17
+   ]
+  }
+ ]
+}

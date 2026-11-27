@@ -8,11 +8,14 @@ import calfraise from '../src/exercises/calfraise.json'
 import goodmorning from '../src/exercises/goodmorning.json'
 import deadlift from '../src/exercises/deadlift.json'
 import abduction from '../src/exercises/abduction.json'
+import wallsit from '../src/exercises/wallsit.json'
+import plank from '../src/exercises/plank.json'
+import benchdip from '../src/exercises/benchdip.json'
 import { muscleNode, type Exercise, type ExerciseManifest } from '../src/exercises/types'
 
 const SEGMENTS = ['toes', 'foot', 'shank', 'patella', 'thigh', 'trunk', 'arm', 'ulna', 'radius', 'hand'] as const
 
-describe.each([squat, lunge, pushup, bridge, calfraise, goodmorning, deadlift, abduction] as Exercise[])('$id', exercise => {
+describe.each([squat, lunge, pushup, bridge, calfraise, goodmorning, deadlift, abduction, wallsit, plank, benchdip] as Exercise[])('$id', exercise => {
   const GLB = `public/exercises/${exercise.asset ?? exercise.motion.type}.glb`
   const MANIFEST = `public/exercises/${exercise.asset ?? exercise.motion.type}.json`
   const manifest = (): ExerciseManifest => JSON.parse(readFileSync(MANIFEST, 'utf8'))
