@@ -6,11 +6,13 @@ import pushup from '../src/exercises/pushup.json'
 import bridge from '../src/exercises/bridge.json'
 import calfraise from '../src/exercises/calfraise.json'
 import goodmorning from '../src/exercises/goodmorning.json'
+import deadlift from '../src/exercises/deadlift.json'
+import abduction from '../src/exercises/abduction.json'
 import { muscleNode, type Exercise, type ExerciseManifest } from '../src/exercises/types'
 
 const SEGMENTS = ['toes', 'foot', 'shank', 'patella', 'thigh', 'trunk', 'arm', 'ulna', 'radius', 'hand'] as const
 
-describe.each([squat, lunge, pushup, bridge, calfraise, goodmorning] as Exercise[])('$id', exercise => {
+describe.each([squat, lunge, pushup, bridge, calfraise, goodmorning, deadlift, abduction] as Exercise[])('$id', exercise => {
   const GLB = `public/exercises/${exercise.asset ?? exercise.motion.type}.glb`
   const MANIFEST = `public/exercises/${exercise.asset ?? exercise.motion.type}.json`
   const manifest = (): ExerciseManifest => JSON.parse(readFileSync(MANIFEST, 'utf8'))
@@ -18,7 +20,7 @@ describe.each([squat, lunge, pushup, bridge, calfraise, goodmorning] as Exercise
     const buf = readFileSync(GLB)
     return JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'))
   }
-  const twoSided = exercise.motion.type === 'lunge'
+  const twoSided = exercise.motion.type === 'lunge' || (exercise.motion.sides?.length ?? 1) > 1
   const pieces = exercise.groups.flatMap(group => group.pieces)
   const deforming = pieces.filter(p => p.kind !== 'trunk')
 

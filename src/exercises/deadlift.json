@@ -1,0 +1,239 @@
+{
+ "id": "terra-unilateral",
+ "name": "Terra unilateral",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r",
+   "l"
+  ],
+  "anchor": {
+   "joint": "ball",
+   "at": [
+    -0.076,
+    -0.072,
+    0.016
+   ]
+  },
+  "start": {
+   "leftLeg": {
+    "knee": 10
+   }
+  },
+  "end": {
+   "body": {
+    "pitch": 75
+   },
+   "leg": {
+    "hip": 93,
+    "knee": 15,
+    "dorsiflexion": -3
+   },
+   "leftLeg": {
+    "knee": 10,
+    "dorsiflexion": -10
+   },
+   "arm": {
+    "shoulder": 75
+   },
+   "leftArm": {
+    "shoulder": 75
+   }
+  },
+  "readout": [
+   "Quadril",
+   "Joelho"
+  ]
+ },
+ "solids": [
+  "Hip bone.r",
+  "Femur.r",
+  "Tibia.r",
+  "Fibula.r",
+  "Patella.r",
+  "Calcaneus.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.85,
+   0
+  ],
+  "direction": [
+   -1,
+   0.2,
+   0.45
+  ],
+  "distance": 3.9,
+  "renderScale": 2.0,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "back": [
+    -0.5,
+    1,
+    0.3
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Início",
+   "seconds": 1,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Em pé, o peso na perna direita, joelho levemente solto.",
+    "Braços soltos à frente do corpo."
+   ]
+  },
+  {
+   "id": "descida",
+   "label": "Descida",
+   "seconds": 2.2,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Incline o tronco levando a perna esquerda para trás.",
+    "Tronco e perna de trás se movem juntos, em linha."
+   ]
+  },
+  {
+   "id": "fundo",
+   "label": "Fundo",
+   "seconds": 1,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Quadril nivelado, voltado para o chão.",
+    "Coluna neutra; braços na vertical."
+   ]
+  },
+  {
+   "id": "subida",
+   "label": "Subida",
+   "seconds": 1.7,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Empurre o chão com o pé de apoio.",
+    "Suba contraindo o glúteo."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Quadril abrindo para o lado",
+   "text": "Mantenha os dois lados do quadril na mesma altura."
+  },
+  {
+   "title": "Costas arredondadas",
+   "text": "Desça só até onde a coluna continua neutra."
+  },
+  {
+   "title": "Joelho de apoio caindo para dentro",
+   "text": "Mantenha o joelho na direção do pé."
+  }
+ ],
+ "groups": [
+  {
+   "id": "gluteo",
+   "label": "Glúteo máximo",
+   "role": "principal",
+   "note": "Estende o quadril da perna de apoio.",
+   "pieces": [
+    {
+     "name": "Gluteus maximus muscle",
+     "kind": "hipFemur"
+    }
+   ]
+  },
+  {
+   "id": "isquiotibiais",
+   "label": "Isquiotibiais",
+   "role": "principal",
+   "note": "Ajudam a estender o quadril da perna de apoio.",
+   "pieces": [
+    {
+     "name": "Long head of biceps femoris",
+     "kind": "hamstring"
+    },
+    {
+     "name": "Short head of biceps femoris",
+     "kind": "bicepsShort"
+    },
+    {
+     "name": "Semitendinosus muscle",
+     "kind": "hamstring"
+    },
+    {
+     "name": "Semimembranosus muscle",
+     "kind": "hamstring"
+    }
+   ]
+  },
+  {
+   "id": "gluteo-medio",
+   "label": "Glúteo médio",
+   "pieces": [
+    {
+     "name": "Gluteus medius muscle",
+     "kind": "hipFemur"
+    }
+   ],
+   "role": "apoio",
+   "note": "Mantém o quadril nivelado."
+  },
+  {
+   "id": "eretores",
+   "label": "Eretores da espinha",
+   "role": "apoio",
+   "note": "Mantêm a coluna neutra.",
+   "pieces": [
+    {
+     "name": "Iliocostalis colli muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Iliocostalis lumborum muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Iliocostalis thoracis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Longissimus capitis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Longissimus colli muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Longissimus thoracis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Spinalis capitis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Spinalis colli muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Spinalis thoracis muscle",
+     "kind": "trunk"
+    }
+   ]
+  }
+ ],
+ "asset": "deadlift"
+}

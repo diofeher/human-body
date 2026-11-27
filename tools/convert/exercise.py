@@ -295,7 +295,8 @@ def free_pose(p):
         return lerp(0, lerp(a, b, depth), into)
     anchor = MOTION['anchor']
     joint = {'shoulder': SHOULDER, 'hip': HIP, 'ball': BALL}[anchor['joint']]
-    pitch = rot(value('body', 'pitch'))
+    # `roll` turns the lying body about its long axis, to put it on one side
+    pitch = axis_rot((0, 1, 0), value('body', 'roll')) @ rot(value('body', 'pitch'))
     segment = {'shoulder': 'trunk', 'hip': 'trunk', 'ball': 'toes'}[anchor['joint']]
     def world_for(point):
         return about(pitch, point, lerp(point, np.array(anchor['at'], float), into))
@@ -329,11 +330,19 @@ def free_pose(p):
                        'patella': t_thigh @ move(knee_flex * 0.7, KNEE, KNEE), 'trunk': np.eye(4),
                        'arm': upper, 'ulna': lower, 'radius': radius, 'hand': hand}
         angles_by_side[side] = {'Quadril': hip_flex, 'Joelho': knee_flex, 'Ombro': value(arm, 'shoulder'),
-                                'Cotovelo': value(arm, 'elbow'), 'Tornozelo': value(leg, 'dorsiflexion')}
+                                'Cotovelo': value(arm, 'elbow'), 'Tornozelo': value(leg, 'dorsiflexion'),
+                                'Abdução': value(leg, 'abduction')}
     world = world_for(apply(sides['r'][segment], joint))
     return sides, world, {label: angles_by_side['r'][label] for label in MOTION['readout']}
 
 pose = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}[MOTION['type']]
+MIRROR = np.diag([-1.0, 1, 1, 1])
+
+def side_world(world, side):
+    """The left side is solved as a right one and mirrored in room coordinates afterwards, so its
+    placement is mirrored first. This changes nothing unless the body is off centre or on its side."""
+    return world if side == 'r' else MIRROR @ world @ MIRROR
+
 # the squat starts at the atlas rest pose; the others first travel from it to their starting position
 START = 0 if MOTION['type'] == 'squat' else -1
 SIDES = list(pose(0)[0])
@@ -535,7 +544,7 @@ for muscle in moving:
             worst = max(worst, float((np.minimum(muscle['rest_distance'][name], 0) - distance).max()))
     unpushed = smooth[PRE::STEPS_PER_DEPTH]
     # from the body's own frame to the room
-    muscle['final'] = np.stack([apply(stored[i][1], final[i]) for i in range(DEPTHS)])
+    muscle['final'] = np.stack([apply(side_world(stored[i][1], muscle['side']), final[i]) for i in range(DEPTHS)])
     row = {'name': muscle['name'] + ('' if muscle['side'] == 'r' else ' (outro lado)'),
            'maxPenetrationMm': round(worst * 1000, 1), 'maxJumpMm': round(max_jump(final), 1),
            'maxJumpNoPushMm': round(max_jump(unpushed), 1)}
@@ -611,16 +620,18 @@ if renders:
             segment = segment_of_node(key)
             put(o, apply(world @ sides['r'][segment], rest_bones[key]))
             if key != 'bone-midline':
-                put(copies[key], apply(world @ other[segment], rest_bones[key]) * mirror)
+                put(copies[key], apply(side_world(world, 'l') @ other[segment], rest_bones[key]) * mirror)
         for piece in pieces:
             if piece['kind'] == 'trunk':
                 points = apply(world @ sides['r']['trunk'], piece['trunk_rest'])
                 put(piece['object'], points)
-                put(copies[piece['node']], points * mirror)
+                flipped = apply(side_world(world, 'l') @ other['trunk'], piece['trunk_rest'])
+                put(copies[piece['node']], flipped * mirror)
         for muscle in moving:
             if muscle['side'] == 'r':
                 put(muscle['object'], muscle['final'][depth_index])
             if muscle['side'] == SIDES[-1]:
+                # with one solved side the copy is its exact mirror image
                 put(copies[muscle['piece']['node']], muscle['final'][depth_index] * mirror)
         for muscle in moving:
             if muscle['side'] != 'r':
@@ -668,7 +679,7 @@ bpy.ops.export_scene.gltf(
 UP = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], float)
 
 def segment_frames(side):
-    return {name: [[round(float(v), 6) for v in (UP @ world @ sides[side][name] @ np.linalg.inv(UP)).T.ravel()]
+    return {name: [[round(float(v), 6) for v in (UP @ side_world(world, side) @ sides[side][name] @ np.linalg.inv(UP)).T.ravel()]
                    for sides, world, _ in stored] for name in stored[0][0][side]}
 
 manifest = {'depths': DEPTHS, 'segments': segment_frames('r'), 'report': report,

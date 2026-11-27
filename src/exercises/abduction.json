@@ -1,0 +1,180 @@
+{
+ "id": "abducao",
+ "name": "Abdução de quadril deitado",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r",
+   "l"
+  ],
+  "anchor": {
+   "joint": "hip",
+   "at": [
+    0,
+    0,
+    0.26
+   ]
+  },
+  "start": {
+   "body": {
+    "pitch": -90,
+    "roll": 90
+   },
+   "leftLeg": {
+    "hip": 30,
+    "knee": 60
+   },
+   "leftArm": {
+    "shoulder": 170
+   },
+   "arm": {
+    "shoulder": 30,
+    "elbow": 50
+   }
+  },
+  "end": {
+   "body": {
+    "pitch": -90,
+    "roll": 90
+   },
+   "leftLeg": {
+    "hip": 30,
+    "knee": 60
+   },
+   "leftArm": {
+    "shoulder": 170
+   },
+   "arm": {
+    "shoulder": 30,
+    "elbow": 50
+   },
+   "leg": {
+    "abduction": 35
+   }
+  },
+  "readout": [
+   "Abdução"
+  ]
+ },
+ "solids": [
+  "Hip bone.r",
+  "Femur.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.25,
+   0
+  ],
+  "direction": [
+   1,
+   0.4,
+   0.35
+  ],
+  "distance": 3.8,
+  "renderScale": 2.0,
+  "renderViews": {
+   "front": [
+    1,
+    0,
+    0.15
+   ],
+   "top": [
+    0.3,
+    0,
+    1
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Início",
+   "seconds": 1,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Deite de lado, a perna de baixo dobrada e a de cima esticada.",
+    "Quadris um sobre o outro."
+   ]
+  },
+  {
+   "id": "subida",
+   "label": "Subida",
+   "seconds": 1.6,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Eleve a perna de cima, esticada.",
+    "Mantenha o pé apontado para a frente."
+   ]
+  },
+  {
+   "id": "topo",
+   "label": "Topo",
+   "seconds": 1,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Pare antes de o quadril rolar para trás."
+   ]
+  },
+  {
+   "id": "descida",
+   "label": "Descida",
+   "seconds": 2,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Desça devagar, sem soltar o peso da perna."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Quadril rolando para trás",
+   "text": "Mantenha um lado do quadril sobre o outro e suba menos."
+  },
+  {
+   "title": "Pé girando para cima",
+   "text": "Deixe os dedos apontados para a frente."
+  },
+  {
+   "title": "Usar impulso",
+   "text": "Suba e desça com controle."
+  }
+ ],
+ "groups": [
+  {
+   "id": "gluteo-medio",
+   "label": "Glúteo médio e mínimo",
+   "pieces": [
+    {
+     "name": "Gluteus medius muscle",
+     "kind": "hipFemur"
+    },
+    {
+     "name": "Gluteus minimus muscle",
+     "kind": "hipFemur"
+    }
+   ],
+   "role": "principal",
+   "note": "Afastam a perna para o lado."
+  },
+  {
+   "id": "tensor",
+   "label": "Tensor da fáscia lata",
+   "role": "apoio",
+   "note": "Ajuda a afastar a perna.",
+   "pieces": [
+    {
+     "name": "Tensor fasciae latae",
+     "kind": "hipFemur"
+    }
+   ]
+  }
+ ],
+ "asset": "abduction"
+}

@@ -16,7 +16,7 @@ export interface Exercise {
   reviewed: boolean
   depths: number
   /** pose settings read by the exporter */
-  motion: { type: 'squat' | 'lunge' | 'pushup' | 'free' }
+  motion: { type: 'squat' | 'lunge' | 'pushup' | 'free'; sides?: string[] }
   /** name of the exported files, when it differs from the movement type */
   asset?: string
   /** bones the exporter keeps the muscles out of */
