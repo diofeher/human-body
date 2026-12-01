@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh,
   MeshStandardMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -10,6 +10,7 @@ import { blend, valueAt } from './timeline.ts'
 
 export const ROLE_COLORS = { principal: '#e0523c', apoio: '#4f8fe0' } as const
 const BONE_COLOR = '#e8dcc0'
+const PROP_COLOR = '#737f94'
 
 /** xyz of an attribute as plain floats, whatever its storage (the asset is quantized) */
 function floats(attribute: BufferGeometry['attributes'][string]) {
@@ -109,6 +110,12 @@ export async function createPlayer(container: HTMLElement, exercise: Exercise) {
           : place(node, [right, left], look, null)
       if (group.role === 'apoio') support.push(...meshes)
     }
+  }
+
+  for (const { box: [w, h, d], at } of exercise.props ?? []) {
+    const mesh = new Mesh(new BoxGeometry(w, h, d), material(PROP_COLOR))
+    mesh.position.fromArray(at)
+    midline.add(mesh)
   }
 
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })

@@ -1,22 +1,29 @@
 # TODO
 
-## Novos exercícios (19 pedidos, branch `feat/more-exercises`)
-Todos com `reviewed: false` até revisão por pessoa qualificada.
+## Novos exercícios (19 pedidos)
+Todos os novos com `reviewed: false` até revisão por pessoa qualificada.
 
-- Exportados: ponte de glúteos (`#ponte`) e elevação de panturrilha (`#panturrilha`), com o
-  movimento geral `free` (ângulos no JSON).
-- Provavelmente cabem no esqueleto atual: cadeirinha, prancha, bom-dia, mergulho no banco,
-  terra unilateral, abdução de quadril deitado.
+- Publicados no #3: ponte de glúteos (`#ponte`) e elevação de panturrilha (`#panturrilha`).
+- Branch `feat/six-exercises`: bom-dia (`#bom-dia`), terra unilateral (`#terra-unilateral`),
+  abdução deitado (`#abducao`), cadeirinha (`#cadeirinha`), prancha (`#prancha`) e mergulho no
+  banco (`#mergulho`).
 - Talvez caibam (membros independentes): perdigueiro, inseto morto.
 - Precisam de coluna dividida: abdominal curto, abdominal completo, super-homem.
 - Precisam de escápula e clavícula móveis: barra fixa, remada invertida, flexão pike,
-  elevação de braços, polichinelo, burpee (barra fixa e remada também precisam de uma barra).
+  elevação de braços, polichinelo, burpee (barra fixa e remada também precisam de uma barra,
+  que pode usar `props`).
+
+### Pendências
 - Na ponte, o pescoço é rígido e a cabeça passa um pouco abaixo do chão no topo.
+- No bom-dia, uma ponta dos isquiotibiais se afasta das outras perto da pelve no fundo.
+- No bom-dia, as mãos ficam abertas ao lado dos ombros, não cruzadas no peito.
+- No mergulho, os dedos são retos e passam da borda do banco; escápula e clavícula não se movem.
+- Na prancha, o abdômen não se deforma (exercício isométrico, tronco rígido).
+- Objetos (`props`) não entram na verificação de colisão.
 
 ## Animações de exercícios com peso corporal
 
-Atualizado em 2026-11-27. Agachamento, avanço parado e flexão de braços implementados no branch
-`feat/squat-animation` (não mesclados em `main`).
+Atualizado em 2026-11-27. Agachamento, avanço parado e flexão de braços publicados em `main`.
 Design: `docs/superpowers/specs/2026-11-26-squat-animation-design.md` e
 `docs/superpowers/specs/2026-11-26-lunge-pushup-design.md`.
 
@@ -68,4 +75,4 @@ recomendada. Decidir no design quanto detalhe é necessário.
 - Verificar a licença de qualquer material novo (modelos, capturas de movimento).
 
 ### Próximo passo
-Ver `#agachamento`, `#avanco` e `#flexao` e decidir quando publicar.
+Revisar os seis exercícios do branch `feat/six-exercises`.

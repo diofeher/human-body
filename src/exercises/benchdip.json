@@ -1,0 +1,206 @@
+{
+ "id": "mergulho",
+ "name": "Mergulho no banco",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r"
+  ],
+  "anchor": {
+   "joint": "shoulder",
+   "at": [
+    -0.165,
+    -0.06,
+    1.005
+   ],
+   "endAt": [
+    -0.165,
+    -0.07,
+    0.85
+   ]
+  },
+  "plant": {
+   "ankle": [
+    -0.5,
+    0.072
+   ],
+   "wrist": [
+    -0.21,
+    0.09,
+    0.49
+   ]
+  },
+  "elbowPoint": [
+   -0.15,
+   1,
+   0
+  ],
+  "start": {},
+  "end": {},
+  "readout": [
+   "Cotovelo",
+   "Ombro"
+  ]
+ },
+ "solids": [
+  "Humerus.r",
+  "Scapula.r",
+  "Clavicle.r",
+  "Ulna.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.6,
+   0.12
+  ],
+  "direction": [
+   -1,
+   0.25,
+   0.45
+  ],
+  "distance": 3.7,
+  "renderScale": 2.0,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "quarter": [
+    -0.7,
+    -0.6,
+    0.35
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Início",
+   "seconds": 1,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Mãos na borda do banco, dedos para a frente.",
+    "Braços esticados, quadril logo à frente do banco, pés no chão."
+   ]
+  },
+  {
+   "id": "descida",
+   "label": "Descida",
+   "seconds": 2,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Dobre os cotovelos para trás.",
+    "Mantenha as costas perto do banco."
+   ]
+  },
+  {
+   "id": "fundo",
+   "label": "Fundo",
+   "seconds": 0.8,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Pare com os cotovelos perto de 90°, ou antes se o ombro incomodar."
+   ]
+  },
+  {
+   "id": "subida",
+   "label": "Subida",
+   "seconds": 1.6,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Empurre o banco até esticar os braços."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Descer demais",
+   "text": "Pare perto de 90° para não forçar o ombro."
+  },
+  {
+   "title": "Cotovelos abrindo",
+   "text": "Aponte os cotovelos para trás."
+  },
+  {
+   "title": "Ombros subindo até as orelhas",
+   "text": "Mantenha os ombros baixos."
+  }
+ ],
+ "groups": [
+  {
+   "id": "triceps",
+   "label": "Tríceps braquial",
+   "role": "principal",
+   "note": "Esticam o cotovelo na subida.",
+   "pieces": [
+    {
+     "name": "Long head of triceps brachii",
+     "kind": "tricepsLong"
+    },
+    {
+     "name": "Lateral head of triceps brachii",
+     "kind": "tricepsShort"
+    },
+    {
+     "name": "Medial head of triceps brachii",
+     "kind": "tricepsShort"
+    }
+   ]
+  },
+  {
+   "id": "peitoral",
+   "label": "Peitoral maior",
+   "role": "apoio",
+   "note": "Ajuda a controlar e mover o ombro.",
+   "pieces": [
+    {
+     "name": "Clavicular head of pectoralis major muscle",
+     "kind": "trunkArm"
+    },
+    {
+     "name": "Sternocostal head of pectoralis major muscle",
+     "kind": "trunkArm"
+    },
+    {
+     "name": "(Abdominal part of pectoralis major muscle)",
+     "kind": "trunkArm"
+    }
+   ]
+  },
+  {
+   "id": "deltoide",
+   "label": "Deltoide (parte da frente)",
+   "role": "apoio",
+   "note": "Ajuda a mover o ombro.",
+   "pieces": [
+    {
+     "name": "Clavicular part of deltoid muscle",
+     "kind": "trunkArm"
+    }
+   ]
+  }
+ ],
+ "asset": "benchdip",
+ "props": [
+  {
+   "box": [
+    0.9,
+    0.45,
+    0.3
+   ],
+   "at": [
+    0,
+    0.225,
+    -0.15
+   ]
+  }
+ ]
+}

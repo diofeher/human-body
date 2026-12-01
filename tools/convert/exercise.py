@@ -295,10 +295,13 @@ def free_pose(p):
         return lerp(0, lerp(a, b, depth), into)
     anchor = MOTION['anchor']
     joint = {'shoulder': SHOULDER, 'hip': HIP, 'ball': BALL}[anchor['joint']]
-    pitch = rot(value('body', 'pitch'))
+    # `roll` turns the lying body about its long axis, to put it on one side
+    pitch = axis_rot((0, 1, 0), value('body', 'roll')) @ rot(value('body', 'pitch'))
     segment = {'shoulder': 'trunk', 'hip': 'trunk', 'ball': 'toes'}[anchor['joint']]
+    # `endAt` lets the fixed joint travel in a straight line, as in a wall sit or a dip
+    at = lerp(np.array(anchor['at'], float), np.array(anchor.get('endAt', anchor['at']), float), depth)
     def world_for(point):
-        return about(pitch, point, lerp(point, np.array(anchor['at'], float), into))
+        return about(pitch, point, lerp(point, at, into))
     # planted feet need the world first; they are only used with an anchor on the trunk
     assert 'plant' not in MOTION or segment == 'trunk'
     inverse = np.linalg.inv(world_for(joint))
@@ -325,15 +328,42 @@ def free_pose(p):
         lower = upper @ move(-value(arm, 'elbow'), ELBOW, ELBOW)
         radius = lower @ pronation(value(arm, 'pronation'))
         hand = radius @ move(-value(arm, 'wrist'), WRIST, WRIST)
+        elbow_flex, shoulder_flex = value(arm, 'elbow'), value(arm, 'shoulder')
+        if 'wrist' in MOTION.get('plant', {}):
+            # hands fixed on a surface: palms down, fingers forward
+            x, y, z = MOTION['plant']['wrist']
+            target = apply(inverse, np.array([x, y, z]))
+            r_upper, r_lower, _, bent, wrist = reach_arm(SHOULDER, lerp(WRIST, target, into), inverse[:3, :3])
+            elbow_flex = angle_between(bent - SHOULDER, wrist - bent)
+            shoulder_flex = angle_between(bent - SHOULDER, np.array([0.0, 0, -1]))
+            flat = inverse[:3, :3] @ axis_rot((0, 1, 0), 180) @ rot(-90) @ rot(25)
+            def part(r):
+                q = Matrix(r.tolist()).to_quaternion()
+                return np.array(Matrix.Identity(3).to_quaternion().slerp(q, into).to_matrix())
+            upper = about(part(r_upper), SHOULDER, SHOULDER)
+            lower = about(part(r_lower), ELBOW, apply(upper, ELBOW))
+            def palm_error(degrees):
+                palm = r_lower @ pronation(degrees)[:3, :3] @ np.array([0.0, -1, 0])
+                return angle_between(palm, flat @ np.array([0.0, -1, 0]))
+            radius = lower @ pronation(min(range(-180, 181), key=palm_error) * into)
+            hand = about(part(flat), WRIST, apply(radius, WRIST))
         sides[side] = {'foot': t_foot, 'toes': t_toes, 'shank': t_shank, 'thigh': t_thigh,
                        'patella': t_thigh @ move(knee_flex * 0.7, KNEE, KNEE), 'trunk': np.eye(4),
                        'arm': upper, 'ulna': lower, 'radius': radius, 'hand': hand}
-        angles_by_side[side] = {'Quadril': hip_flex, 'Joelho': knee_flex, 'Ombro': value(arm, 'shoulder'),
-                                'Cotovelo': value(arm, 'elbow'), 'Tornozelo': value(leg, 'dorsiflexion')}
+        angles_by_side[side] = {'Quadril': hip_flex, 'Joelho': knee_flex, 'Ombro': shoulder_flex,
+                                'Cotovelo': elbow_flex, 'Tornozelo': value(leg, 'dorsiflexion'),
+                                'Abdução': value(leg, 'abduction')}
     world = world_for(apply(sides['r'][segment], joint))
     return sides, world, {label: angles_by_side['r'][label] for label in MOTION['readout']}
 
 pose = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}[MOTION['type']]
+MIRROR = np.diag([-1.0, 1, 1, 1])
+
+def side_world(world, side):
+    """The left side is solved as a right one and mirrored in room coordinates afterwards, so its
+    placement is mirrored first. This changes nothing unless the body is off centre or on its side."""
+    return world if side == 'r' else MIRROR @ world @ MIRROR
+
 # the squat starts at the atlas rest pose; the others first travel from it to their starting position
 START = 0 if MOTION['type'] == 'squat' else -1
 SIDES = list(pose(0)[0])
@@ -535,7 +565,7 @@ for muscle in moving:
             worst = max(worst, float((np.minimum(muscle['rest_distance'][name], 0) - distance).max()))
     unpushed = smooth[PRE::STEPS_PER_DEPTH]
     # from the body's own frame to the room
-    muscle['final'] = np.stack([apply(stored[i][1], final[i]) for i in range(DEPTHS)])
+    muscle['final'] = np.stack([apply(side_world(stored[i][1], muscle['side']), final[i]) for i in range(DEPTHS)])
     row = {'name': muscle['name'] + ('' if muscle['side'] == 'r' else ' (outro lado)'),
            'maxPenetrationMm': round(worst * 1000, 1), 'maxJumpMm': round(max_jump(final), 1),
            'maxJumpNoPushMm': round(max_jump(unpushed), 1)}
@@ -586,6 +616,13 @@ if renders:
     for o in bone_objects.values():
         o.color = (0.85, 0.82, 0.72, 1)
     mirror = np.array([-1.0, 1, 1])
+    for n, prop in enumerate(EX.get('props', [])):  # boxes given in the browser's Y-up space
+        (w, h, d), (px, py, pz) = prop['box'], prop['at']
+        corners = [(px + i * w / 2, -pz + j * d / 2, py + k * h / 2) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
+        faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        mesh = bpy.data.meshes.new(f'prop{n}')
+        mesh.from_pydata(corners, [], faces)
+        add(f'prop{n}', mesh).color = (0.45, 0.5, 0.58, 1)
     copies = {}
     def duplicate(key, source, flip):
         mesh = source.data.copy()
@@ -611,16 +648,18 @@ if renders:
             segment = segment_of_node(key)
             put(o, apply(world @ sides['r'][segment], rest_bones[key]))
             if key != 'bone-midline':
-                put(copies[key], apply(world @ other[segment], rest_bones[key]) * mirror)
+                put(copies[key], apply(side_world(world, 'l') @ other[segment], rest_bones[key]) * mirror)
         for piece in pieces:
             if piece['kind'] == 'trunk':
                 points = apply(world @ sides['r']['trunk'], piece['trunk_rest'])
                 put(piece['object'], points)
-                put(copies[piece['node']], points * mirror)
+                flipped = apply(side_world(world, 'l') @ other['trunk'], piece['trunk_rest'])
+                put(copies[piece['node']], flipped * mirror)
         for muscle in moving:
             if muscle['side'] == 'r':
                 put(muscle['object'], muscle['final'][depth_index])
             if muscle['side'] == SIDES[-1]:
+                # with one solved side the copy is its exact mirror image
                 put(copies[muscle['piece']['node']], muscle['final'][depth_index] * mirror)
         for muscle in moving:
             if muscle['side'] != 'r':
@@ -644,7 +683,7 @@ if renders:
         put(o, rest_bones[key])
     for piece in pieces:
         put(piece['object'], piece['trunk_rest'])
-    for o in list(copies.values()) + [cam]:
+    for o in list(copies.values()) + [cam] + [bpy.data.objects[f'prop{n}'] for n in range(len(EX.get('props', [])))]:
         bpy.data.objects.remove(o)
 
 # ---- export ----
@@ -668,7 +707,7 @@ bpy.ops.export_scene.gltf(
 UP = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], float)
 
 def segment_frames(side):
-    return {name: [[round(float(v), 6) for v in (UP @ world @ sides[side][name] @ np.linalg.inv(UP)).T.ravel()]
+    return {name: [[round(float(v), 6) for v in (UP @ side_world(world, side) @ sides[side][name] @ np.linalg.inv(UP)).T.ravel()]
                    for sides, world, _ in stored] for name in stored[0][0][side]}
 
 manifest = {'depths': DEPTHS, 'segments': segment_frames('r'), 'report': report,
