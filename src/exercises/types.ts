@@ -43,6 +43,8 @@ export interface ExerciseManifest {
   muscles: { node: string; group: string; name: string }[]
   /** joint angles shown on screen, one value per stored depth */
   angles: { label: string; values: number[] }[]
+  /** deepest the bones go below the floor or into a prop */
+  clearance: { floorMm: number; propMm: number }
   report: { name: string; maxPenetrationMm: number; maxJumpMm: number; maxJumpNoPushMm: number }[]
 }
 

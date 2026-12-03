@@ -7,18 +7,17 @@ import { createSearch } from './ui/search.ts'
 import { createDetailsPanel } from './ui/details-panel.ts'
 import { setupCredits } from './ui/credits.ts'
 import { setupMenu } from './ui/menu.ts'
+import { EXERCISES } from './exercises/registry.ts'
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
 type Screen = { open(): void; close(): void }
-const EXERCISE_HASHES = ['#agachamento', '#avanco', '#flexao', '#ponte', '#panturrilha', '#bom-dia', '#terra-unilateral',
-  '#abducao', '#cadeirinha', '#prancha', '#mergulho']
 /** one screen per exercise, built the first time it is opened */
 const screens = new Map<string, Promise<Screen>>()
 
 function route() {
   const hash = location.hash
-  const active = EXERCISE_HASHES.includes(hash)
+  const active = hash.slice(1) in EXERCISES
   document.querySelector('main')!.hidden = active
   element('open-exercise').hidden = active
   element('exercise').hidden = !active
@@ -31,7 +30,7 @@ function route() {
     box.id = `screen-${hash.slice(1)}`
     box.className = 'exercise-screen'
     element('exercise').append(box)
-    screen = import('./exercises/screen.ts').then(m => m.createExerciseScreen(box, m.EXERCISES[hash.slice(1)]))
+    screen = import('./exercises/screen.ts').then(m => m.createExerciseScreen(box, EXERCISES[hash.slice(1)]))
     screens.set(hash, screen)
     screen.catch(error => {
       console.error(error)

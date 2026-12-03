@@ -1,21 +1,14 @@
 import { readFileSync, statSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import squat from '../src/exercises/squat.json'
-import lunge from '../src/exercises/lunge.json'
-import pushup from '../src/exercises/pushup.json'
-import bridge from '../src/exercises/bridge.json'
-import calfraise from '../src/exercises/calfraise.json'
-import goodmorning from '../src/exercises/goodmorning.json'
-import deadlift from '../src/exercises/deadlift.json'
-import abduction from '../src/exercises/abduction.json'
-import wallsit from '../src/exercises/wallsit.json'
-import plank from '../src/exercises/plank.json'
-import benchdip from '../src/exercises/benchdip.json'
+import { EXERCISES } from '../src/exercises/registry'
 import { muscleNode, type Exercise, type ExerciseManifest } from '../src/exercises/types'
 
 const SEGMENTS = ['toes', 'foot', 'shank', 'patella', 'thigh', 'trunk', 'arm', 'ulna', 'radius', 'hand'] as const
 
-describe.each([squat, lunge, pushup, bridge, calfraise, goodmorning, deadlift, abduction, wallsit, plank, benchdip] as Exercise[])('$id', exercise => {
+// Measured when the floor check was added; each is a flaw to fix (see TODO.md), and none may get worse.
+const KNOWN_BELOW_FLOOR_MM: Record<string, number> = { abducao: 160, ponte: 90, prancha: 55, 'terra-unilateral': 15 }
+
+describe.each(Object.values(EXERCISES))('$id', exercise => {
   const GLB = `public/exercises/${exercise.asset ?? exercise.motion.type}.glb`
   const MANIFEST = `public/exercises/${exercise.asset ?? exercise.motion.type}.json`
   const manifest = (): ExerciseManifest => JSON.parse(readFileSync(MANIFEST, 'utf8'))
@@ -59,6 +52,12 @@ describe.each([squat, lunge, pushup, bridge, calfraise, goodmorning, deadlift, a
     expect(report).toHaveLength(deforming.length * (twoSided ? 2 : 1))
     expect(report.filter(r => r.maxPenetrationMm > 3)).toEqual([])
     expect(report.filter(r => r.maxJumpMm > 2 * Math.max(r.maxJumpNoPushMm, 1))).toEqual([])
+  })
+
+  test('bones stay above the floor and out of props', () => {
+    const { clearance } = manifest()
+    expect(clearance.floorMm).toBeLessThanOrEqual(KNOWN_BELOW_FLOOR_MM[exercise.id] ?? 10)
+    expect(clearance.propMm).toBeLessThanOrEqual(10)
   })
 
   test('the download stays within 4 MB', () => {
