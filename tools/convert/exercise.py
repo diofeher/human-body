@@ -369,6 +369,43 @@ START = 0 if MOTION['type'] == 'squat' else -1
 SIDES = list(pose(0)[0])
 PRE = -START * STEPS
 
+def clearance(stored, detail=False):
+    """How far the bones go below the floor (z = 0) or into a prop, in mm, over the whole movement."""
+    boxes = [(np.array([px, -pz, py]) - np.array([w, d, h]) / 2, np.array([px, -pz, py]) + np.array([w, d, h]) / 2)
+             for (w, h, d), (px, py, pz) in ((p['box'], p['at']) for p in EX.get('props', []))]
+    rest = {n: (coords(m), segment_of(n) if n.endswith('.r') else 'trunk') for n, m in bones.items()}
+    floor, prop, worst = 0.0, 0.0, {}
+    for sides, world, _ in stored:
+        clouds = [(n, apply(world @ sides['r'][seg], co)) for n, (co, seg) in rest.items()]
+        for n, (co, seg) in rest.items():
+            if n.endswith('.r'):
+                mine = apply(side_world(world, 'l') @ sides['l'][seg], co) if 'l' in sides else apply(world @ sides['r'][seg], co)
+                clouds.append(('left ' + n, mine * np.array([-1.0, 1, 1])))
+        for name, points in clouds:
+            floor = max(floor, float(-points[:, 2].min()))
+            worst[name] = max(worst.get(name, 0.0), float(-points[:, 2].min()))
+            for low, high in boxes:
+                inside = np.all((points > low) & (points < high), axis=1)
+                if inside.any():
+                    depth = np.minimum(points[inside] - low, high - points[inside]).min(axis=1)
+                    prop = max(prop, float(depth.max()))
+    if detail:
+        print('TOP', end=' ')
+        for name, depth in sorted(worst.items(), key=lambda x: -x[1])[:6]:
+            print("LOW", name, round(depth * 1000), "mm")
+    return {'floorMm': round(floor * 1000, 1), 'propMm': round(prop * 1000, 1)}
+
+stored = [pose(i / (DEPTHS - 1)) for i in range(DEPTHS)]
+if os.environ.get('CLEARANCE_ONLY'):
+    # a quick look at the poses, without solving the muscles: CLEARANCE_ONLY=<json,json,...> tries
+    # exercise files (one Blender start-up for all of them)
+    for path in os.environ['CLEARANCE_ONLY'].split(','):
+        EX = json.load(open(path, encoding='utf-8'))
+        MOTION = EX['motion']
+        pose = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}[MOTION['type']]
+        print('CLEARANCE', path, clearance([pose(i / (DEPTHS - 1)) for i in range(DEPTHS)], detail=True))
+    raise SystemExit(0)
+
 # ---- weights ----
 def smooth01(x):
     x = np.clip(x, 0, 1)
@@ -548,7 +585,6 @@ def max_jump(frames):
     second = frames[2:] - 2 * frames[1:-1] + frames[:-2]
     return float(np.linalg.norm(second, axis=2).max() * 1000)
 
-stored = [pose(i / (DEPTHS - 1)) for i in range(DEPTHS)]
 stored_trees = [{side: posed_trees(m) for side, m in entry[0].items()} for entry in stored]
 report = []
 for muscle in moving:
@@ -710,28 +746,7 @@ def segment_frames(side):
     return {name: [[round(float(v), 6) for v in (UP @ side_world(world, side) @ sides[side][name] @ np.linalg.inv(UP)).T.ravel()]
                    for sides, world, _ in stored] for name in stored[0][0][side]}
 
-def clearance():
-    """How far the bones go below the floor (z = 0) or into a prop, in mm, over the whole movement."""
-    boxes = [(np.array([px, -pz, py]) - np.array([w, d, h]) / 2, np.array([px, -pz, py]) + np.array([w, d, h]) / 2)
-             for (w, h, d), (px, py, pz) in ((p['box'], p['at']) for p in EX.get('props', []))]
-    rest = {n: (coords(m), segment_of(n) if n.endswith('.r') else 'trunk') for n, m in bones.items()}
-    floor, prop = 0.0, 0.0
-    for sides, world, _ in stored:
-        clouds = [apply(world @ sides['r'][seg], co) for co, seg in rest.values()]
-        for n, (co, seg) in rest.items():
-            if n.endswith('.r'):
-                mine = apply(side_world(world, 'l') @ sides['l'][seg], co) if 'l' in sides else apply(world @ sides['r'][seg], co)
-                clouds.append(mine * np.array([-1.0, 1, 1]))
-        for points in clouds:
-            floor = max(floor, float(-points[:, 2].min()))
-            for low, high in boxes:
-                inside = np.all((points > low) & (points < high), axis=1)
-                if inside.any():
-                    depth = np.minimum(points[inside] - low, high - points[inside]).min(axis=1)
-                    prop = max(prop, float(depth.max()))
-    return {'floorMm': round(floor * 1000, 1), 'propMm': round(prop * 1000, 1)}
-
-manifest = {'depths': DEPTHS, 'clearance': clearance(), 'segments': segment_frames('r'), 'report': report,
+manifest = {'depths': DEPTHS, 'clearance': clearance(stored), 'segments': segment_frames('r'), 'report': report,
             'angles': [{'label': label, 'values': [round(abs(entry[2][label])) for entry in stored]}
                        for label in stored[0][2]],
             'muscles': [{'node': p['node'], 'group': p['group'], 'name': p['name']} for p in pieces]}

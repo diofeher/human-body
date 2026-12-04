@@ -7,7 +7,7 @@ Todos os novos com `reviewed: false` até revisão por pessoa qualificada.
 - Publicados no #4: bom-dia (`#bom-dia`), terra unilateral (`#terra-unilateral`),
   abdução deitado (`#abducao`), cadeirinha (`#cadeirinha`), prancha (`#prancha`) e mergulho no
   banco (`#mergulho`).
-- Branch `feat/quadruped-exercises`: perdigueiro (`#perdigueiro`) e inseto morto (`#inseto-morto`).
+- Publicados no #7: perdigueiro (`#perdigueiro`) e inseto morto (`#inseto-morto`).
 - Precisam de coluna dividida: abdominal curto, abdominal completo, super-homem.
 - Precisam de escápula e clavícula móveis: barra fixa, remada invertida, flexão pike,
   elevação de braços, polichinelo, burpee (barra fixa e remada também precisam de uma barra,
@@ -16,12 +16,9 @@ Todos os novos com `reviewed: false` até revisão por pessoa qualificada.
 ### Pendências
 - No perdigueiro, a cabeça acompanha o tronco e encosta no chão (pescoço rígido).
 - No perdigueiro e no inseto morto o movimento mostra só um lado (braço direito, perna esquerda); na repetição seguinte troca-se o lado.
-- Ossos abaixo do chão (medido pela verificação automática): abdução 158 mm, ponte 85 mm,
-  prancha 52 mm, terra unilateral 12 mm. Os limites no teste são esses valores; corrigir e baixar.
-- No mergulho, as mãos entram 8 mm no banco.
-- Na ponte, o pescoço é rígido e a cabeça passa um pouco abaixo do chão no topo.
+- Na ponte, o crânio fica até 85 mm abaixo do chão no topo (o pescoço é rígido). O limite no teste
+  é esse valor; precisa de uma cabeça que gire.
 - No bom-dia, uma ponta dos isquiotibiais se afasta das outras perto da pelve no fundo.
-- No bom-dia, as mãos ficam abertas ao lado dos ombros, não cruzadas no peito.
 - No mergulho, os dedos são retos e passam da borda do banco; escápula e clavícula não se movem.
 - Na prancha, o abdômen não se deforma (exercício isométrico, tronco rígido).
 - Objetos (`props`) não entram na verificação de colisão.
