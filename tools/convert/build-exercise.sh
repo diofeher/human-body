@@ -4,7 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
-[ $# -gt 0 ] || set -- squat lunge pushup bridge calfraise goodmorning deadlift abduction wallsit plank benchdip
+# default: every exercise, by the name of its exported files
+[ $# -gt 0 ] || set -- $(python3 -c "
+import json, glob
+print(*sorted({(lambda e: e.get('asset') or e['motion']['type'])(json.load(open(f))) for f in glob.glob('src/exercises/*.json')}))")
 mkdir -p public/exercises .cache/exercise
 for id in "$@"; do
   echo "== $id"

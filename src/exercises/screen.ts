@@ -1,33 +1,10 @@
 import './exercise.css'
-import squat from './squat.json'
-import lunge from './lunge.json'
-import pushup from './pushup.json'
-import bridge from './bridge.json'
-import calfraise from './calfraise.json'
-import goodmorning from './goodmorning.json'
-import deadlift from './deadlift.json'
-import abduction from './abduction.json'
-import wallsit from './wallsit.json'
-import plank from './plank.json'
-import benchdip from './benchdip.json'
 import type { Exercise } from './types.ts'
 import { advance, depthAt, phaseAt, phaseStart } from './timeline.ts'
 import { createPlayer, ROLE_COLORS, type Player } from './player.ts'
 
-/** keyed by the URL hash */
-export const EXERCISES: Record<string, Exercise> = {
-  agachamento: squat as Exercise,
-  avanco: lunge as Exercise,
-  flexao: pushup as Exercise,
-  ponte: bridge as Exercise,
-  panturrilha: calfraise as Exercise,
-  'bom-dia': goodmorning as Exercise,
-  'terra-unilateral': deadlift as Exercise,
-  abducao: abduction as Exercise,
-  cadeirinha: wallsit as Exercise,
-  prancha: plank as Exercise,
-  mergulho: benchdip as Exercise,
-}
+import { EXERCISES } from './registry.ts'
+
 const ROLE_LABELS = { principal: 'Motores principais', apoio: 'Apoio' } as const
 const SPEEDS = [[0.5, '0,5×'], [1, '1×']] as const
 

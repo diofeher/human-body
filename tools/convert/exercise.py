@@ -710,7 +710,28 @@ def segment_frames(side):
     return {name: [[round(float(v), 6) for v in (UP @ side_world(world, side) @ sides[side][name] @ np.linalg.inv(UP)).T.ravel()]
                    for sides, world, _ in stored] for name in stored[0][0][side]}
 
-manifest = {'depths': DEPTHS, 'segments': segment_frames('r'), 'report': report,
+def clearance():
+    """How far the bones go below the floor (z = 0) or into a prop, in mm, over the whole movement."""
+    boxes = [(np.array([px, -pz, py]) - np.array([w, d, h]) / 2, np.array([px, -pz, py]) + np.array([w, d, h]) / 2)
+             for (w, h, d), (px, py, pz) in ((p['box'], p['at']) for p in EX.get('props', []))]
+    rest = {n: (coords(m), segment_of(n) if n.endswith('.r') else 'trunk') for n, m in bones.items()}
+    floor, prop = 0.0, 0.0
+    for sides, world, _ in stored:
+        clouds = [apply(world @ sides['r'][seg], co) for co, seg in rest.values()]
+        for n, (co, seg) in rest.items():
+            if n.endswith('.r'):
+                mine = apply(side_world(world, 'l') @ sides['l'][seg], co) if 'l' in sides else apply(world @ sides['r'][seg], co)
+                clouds.append(mine * np.array([-1.0, 1, 1]))
+        for points in clouds:
+            floor = max(floor, float(-points[:, 2].min()))
+            for low, high in boxes:
+                inside = np.all((points > low) & (points < high), axis=1)
+                if inside.any():
+                    depth = np.minimum(points[inside] - low, high - points[inside]).min(axis=1)
+                    prop = max(prop, float(depth.max()))
+    return {'floorMm': round(floor * 1000, 1), 'propMm': round(prop * 1000, 1)}
+
+manifest = {'depths': DEPTHS, 'clearance': clearance(), 'segments': segment_frames('r'), 'report': report,
             'angles': [{'label': label, 'values': [round(abs(entry[2][label])) for entry in stored]}
                        for label in stored[0][2]],
             'muscles': [{'node': p['node'], 'group': p['group'], 'name': p['name']} for p in pieces]}

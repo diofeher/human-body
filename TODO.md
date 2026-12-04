@@ -14,6 +14,9 @@ Todos os novos com `reviewed: false` até revisão por pessoa qualificada.
   que pode usar `props`).
 
 ### Pendências
+- Ossos abaixo do chão (medido pela verificação automática): abdução 158 mm, ponte 85 mm,
+  prancha 52 mm, terra unilateral 12 mm. Os limites no teste são esses valores; corrigir e baixar.
+- No mergulho, as mãos entram 8 mm no banco.
 - Na ponte, o pescoço é rígido e a cabeça passa um pouco abaixo do chão no topo.
 - No bom-dia, uma ponta dos isquiotibiais se afasta das outras perto da pelve no fundo.
 - No bom-dia, as mãos ficam abertas ao lado dos ombros, não cruzadas no peito.
