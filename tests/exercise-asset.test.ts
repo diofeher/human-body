@@ -6,7 +6,7 @@ import { muscleNode, type Exercise, type ExerciseManifest } from '../src/exercis
 const SEGMENTS = ['toes', 'foot', 'shank', 'patella', 'thigh', 'trunk', 'arm', 'ulna', 'radius', 'hand'] as const
 
 // Measured when the floor check was added; each is a flaw to fix (see TODO.md), and none may get worse.
-const KNOWN_BELOW_FLOOR_MM: Record<string, number> = { abducao: 160, ponte: 90, prancha: 55, 'terra-unilateral': 15 }
+const KNOWN_BELOW_FLOOR_MM: Record<string, number> = { ponte: 90 }
 
 describe.each(Object.values(EXERCISES))('$id', exercise => {
   const GLB = `public/exercises/${exercise.asset ?? exercise.motion.type}.glb`

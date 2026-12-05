@@ -19,7 +19,8 @@
   },
   "start": {
    "leftLeg": {
-    "knee": 10
+    "knee": 10,
+    "dorsiflexion": 10
    }
   },
   "end": {
