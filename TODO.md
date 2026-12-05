@@ -4,16 +4,18 @@
 Todos os novos com `reviewed: false` até revisão por pessoa qualificada.
 
 - Publicados no #3: ponte de glúteos (`#ponte`) e elevação de panturrilha (`#panturrilha`).
-- Branch `feat/six-exercises`: bom-dia (`#bom-dia`), terra unilateral (`#terra-unilateral`),
+- Publicados no #4: bom-dia (`#bom-dia`), terra unilateral (`#terra-unilateral`),
   abdução deitado (`#abducao`), cadeirinha (`#cadeirinha`), prancha (`#prancha`) e mergulho no
   banco (`#mergulho`).
-- Talvez caibam (membros independentes): perdigueiro, inseto morto.
+- Branch `feat/quadruped-exercises`: perdigueiro (`#perdigueiro`) e inseto morto (`#inseto-morto`).
 - Precisam de coluna dividida: abdominal curto, abdominal completo, super-homem.
 - Precisam de escápula e clavícula móveis: barra fixa, remada invertida, flexão pike,
   elevação de braços, polichinelo, burpee (barra fixa e remada também precisam de uma barra,
   que pode usar `props`).
 
 ### Pendências
+- No perdigueiro, a cabeça acompanha o tronco e encosta no chão (pescoço rígido).
+- No perdigueiro e no inseto morto o movimento mostra só um lado (braço direito, perna esquerda); na repetição seguinte troca-se o lado.
 - Ossos abaixo do chão (medido pela verificação automática): abdução 158 mm, ponte 85 mm,
   prancha 52 mm, terra unilateral 12 mm. Os limites no teste são esses valores; corrigir e baixar.
 - No mergulho, as mãos entram 8 mm no banco.

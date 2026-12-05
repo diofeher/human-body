@@ -1,0 +1,246 @@
+{
+ "id": "perdigueiro",
+ "name": "Perdigueiro",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r",
+   "l"
+  ],
+  "anchor": {
+   "joint": "shoulder",
+   "at": [
+    -0.165,
+    -0.45,
+    0.605
+   ]
+  },
+  "start": {
+   "body": {
+    "pitch": 74
+   },
+   "arm": {
+    "shoulder": 74,
+    "pronation": 180,
+    "wrist": 90
+   },
+   "leftArm": {
+    "shoulder": 74,
+    "pronation": 180,
+    "wrist": 90
+   },
+   "leg": {
+    "hip": 74,
+    "knee": 90,
+    "dorsiflexion": -50,
+    "toes": -40
+   },
+   "leftLeg": {
+    "hip": 74,
+    "knee": 90,
+    "dorsiflexion": -50,
+    "toes": -40
+   }
+  },
+  "end": {
+   "body": {
+    "pitch": 74
+   },
+   "arm": {
+    "shoulder": 164,
+    "pronation": 90,
+    "wrist": 0
+   },
+   "leftArm": {
+    "shoulder": 74,
+    "pronation": 180,
+    "wrist": 90
+   },
+   "leg": {
+    "hip": 74,
+    "knee": 90,
+    "dorsiflexion": -50,
+    "toes": -40
+   },
+   "leftLeg": {
+    "hip": -16,
+    "knee": 0,
+    "dorsiflexion": 10
+   }
+  },
+  "readout": [
+   "Quadril",
+   "Ombro"
+  ]
+ },
+ "solids": [
+  "Calcaneus.r",
+  "Clavicle.r",
+  "Femur.r",
+  "Fibula.r",
+  "Hip bone.r",
+  "Humerus.r",
+  "Patella.r",
+  "Scapula.r",
+  "Tibia.r",
+  "Ulna.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.4,
+   0
+  ],
+  "direction": [
+   -1,
+   0.2,
+   0.4
+  ],
+  "distance": 3.8,
+  "renderScale": 2.4,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "top": [
+    -0.2,
+    1,
+    0.1
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Quatro apoios",
+   "seconds": 1.2,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Mãos sob os ombros e joelhos sob o quadril.",
+    "Coluna neutra, olhar para o chão."
+   ]
+  },
+  {
+   "id": "extensao",
+   "label": "Extensão",
+   "seconds": 2,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Estenda o braço direito à frente e a perna esquerda para trás, ao mesmo tempo.",
+    "Mantenha o quadril nivelado e o tronco parado."
+   ]
+  },
+  {
+   "id": "sustentacao",
+   "label": "Sustentação",
+   "seconds": 2,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Braço, tronco e perna em linha.",
+    "Não gire o quadril nem arqueie a lombar."
+   ]
+  },
+  {
+   "id": "volta",
+   "label": "Volta",
+   "seconds": 2,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Volte com controle. Na próxima repetição, troque o lado."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Quadril girando",
+   "text": "Suba a perna só até a altura do quadril e mantenha o quadril nivelado."
+  },
+  {
+   "title": "Lombar arqueada",
+   "text": "Contraia o abdômen e não suba a perna além da linha do corpo."
+  },
+  {
+   "title": "Ombro encolhido",
+   "text": "Afaste o ombro de apoio das orelhas."
+  }
+ ],
+ "groups": [
+  {
+   "id": "gluteo",
+   "label": "Glúteo máximo",
+   "role": "principal",
+   "note": "Estende o quadril da perna levantada.",
+   "pieces": [
+    {
+     "name": "Gluteus maximus muscle",
+     "kind": "hipFemur"
+    }
+   ]
+  },
+  {
+   "id": "eretores",
+   "label": "Eretores da espinha",
+   "role": "principal",
+   "note": "Mantêm a coluna neutra.",
+   "pieces": [
+    {
+     "name": "Iliocostalis colli muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Iliocostalis lumborum muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Iliocostalis thoracis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Longissimus capitis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Longissimus colli muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Longissimus thoracis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Spinalis capitis muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Spinalis colli muscle",
+     "kind": "trunk"
+    },
+    {
+     "name": "Spinalis thoracis muscle",
+     "kind": "trunk"
+    }
+   ]
+  },
+  {
+   "id": "deltoide",
+   "label": "Deltoide (parte da frente)",
+   "role": "apoio",
+   "note": "Eleva o braço estendido.",
+   "pieces": [
+    {
+     "name": "Clavicular part of deltoid muscle",
+     "kind": "trunkArm"
+    }
+   ]
+  }
+ ],
+ "asset": "birddog"
+}

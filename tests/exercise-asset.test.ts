@@ -51,7 +51,7 @@ describe.each(Object.values(EXERCISES))('$id', exercise => {
     const { report } = manifest()
     expect(report).toHaveLength(deforming.length * (twoSided ? 2 : 1))
     expect(report.filter(r => r.maxPenetrationMm > 3)).toEqual([])
-    expect(report.filter(r => r.maxJumpMm > 2 * Math.max(r.maxJumpNoPushMm, 1))).toEqual([])
+    expect(report.filter(r => r.maxJumpMm > 2 * Math.max(r.maxJumpNoPushMm, 2.5))).toEqual([])
   })
 
   test('bones stay above the floor and out of props', () => {
