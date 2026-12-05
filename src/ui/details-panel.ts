@@ -9,8 +9,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className 
   return node
 }
 
-export function createDetailsPanel(root: HTMLElement, actions: { isolate(id: string): void; hide(id: string): void; showAll(): void }) {
+export function createDetailsPanel(root: HTMLElement, actions: { isolate(id: string): void; hide(id: string): void; showAll(): void; close(): void }) {
   return function show(s: Structure | null) {
+    // on phones the panel is a sheet over the model, shown only while something is selected
+    root.dataset.selected = String(s !== null)
     if (!s) {
       root.replaceChildren(el('p', 'Clique em uma estrutura do corpo ou use a busca para ver os detalhes.', 'muted'))
       return
@@ -33,7 +35,10 @@ export function createDetailsPanel(root: HTMLElement, actions: { isolate(id: str
     button('Ocultar', () => actions.hide(s.id))
     button('Mostrar tudo', () => actions.showAll())
 
-    const nodes: HTMLElement[] = [el('h2', s.namePt)]
+    const close = el('button', 'Fechar ✕', 'details-close')
+    close.type = 'button'
+    close.addEventListener('click', () => actions.close())
+    const nodes: HTMLElement[] = [close, el('h2', s.namePt)]
     if (!s.translated) nodes.push(el('span', 'sem tradução', 'badge'))
     nodes.push(list)
     if (description.badge) nodes.push(el('span', description.badge, 'badge'))

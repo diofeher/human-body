@@ -65,6 +65,7 @@ async function start() {
     isolate: id => { viewer.isolate(id); viewer.focus(id) },
     hide: id => viewer.hide(id),
     showAll: () => viewer.reset(),
+    close: () => viewer.select(null),
   })
   viewer.onSelect(id => showDetails(id ? byId.get(id) ?? null : null))
   showDetails(null)
