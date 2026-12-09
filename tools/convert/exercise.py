@@ -527,10 +527,15 @@ def spine_weights(points):
 def weights_for(piece, points, edges, degree):
     kind, z = piece['kind'], points[:, 2]
     below = lambda band: smooth01((band[0] - z) / (band[0] - band[1]))
-    if kind in ('hipFemur', 'rectus', 'hamstring', 'trunkArm', 'tricepsLong'):
+    if kind in ('hipFemur', 'spineFemur', 'rectus', 'hamstring', 'trunkArm', 'tricepsLong'):
         u = attachment_field(piece, points, edges, degree)
     if kind == 'spine':
         w = spine_weights(points)
+    elif kind == 'spineFemur':
+        # from the lumbar spine to the thigh (psoas): the spine skin above, the thigh below
+        a = smooth01(u)
+        w = {s: (1 - a) * v for s, v in spine_weights(points).items()}
+        w['thigh'] = a
     elif kind == 'trunkArm':
         a = smooth01(u)
         w = {'thorax': 1 - a, 'arm': a}

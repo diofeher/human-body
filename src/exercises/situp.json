@@ -1,0 +1,206 @@
+{
+ "id": "abdominal-completo",
+ "name": "Abdominal completo",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r"
+  ],
+  "anchor": {
+   "joint": "hip",
+   "at": [
+    -0.083,
+    0.02,
+    0.117
+   ]
+  },
+  "plant": {
+   "ankle": [
+    -0.36,
+    0.07
+   ]
+  },
+  "start": {
+   "body": {
+    "pitch": -91
+   },
+   "arm": {
+    "shoulder": 40,
+    "elbow": 130
+   },
+   "spine": {
+    "lumbar": 0,
+    "cervical": 0
+   }
+  },
+  "end": {
+   "body": {
+    "pitch": -70
+   },
+   "arm": {
+    "shoulder": 40,
+    "elbow": 130
+   },
+   "spine": {
+    "lumbar": 55,
+    "cervical": 20
+   }
+  },
+  "readout": [
+   "Lombar",
+   "Quadril"
+  ]
+ },
+ "solids": [
+  "Eleventh rib.r",
+  "Femur.r",
+  "Hip bone.r",
+  "Ninth rib.r",
+  "Patella.r",
+  "Tenth rib.r",
+  "Tibia.r",
+  "Twelfth rib.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.25,
+   0
+  ],
+  "direction": [
+   -1,
+   0.45,
+   0.35
+  ],
+  "distance": 3.8,
+  "renderScale": 2.4,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "top": [
+    -0.2,
+    1,
+    0.1
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Início",
+   "seconds": 1.2,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Deite de costas, joelhos dobrados e pés apoiados no chão.",
+    "Mãos no peito ou ao lado da cabeça, sem puxar o pescoço."
+   ]
+  },
+  {
+   "id": "subida",
+   "label": "Subida",
+   "seconds": 2.6,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Expire e enrole a coluna, vértebra por vértebra, até ficar sentado.",
+    "O queixo fica afastado do peito e os pés continuam no chão."
+   ]
+  },
+  {
+   "id": "topo",
+   "label": "Topo",
+   "seconds": 1,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Fique sentado com o tronco quase vertical e o abdômen contraído."
+   ]
+  },
+  {
+   "id": "volta",
+   "label": "Descida",
+   "seconds": 2.6,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Inspire e desça devagar, deitando a coluna uma vértebra de cada vez.",
+    "Não se jogue para trás."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Usar o impulso",
+   "text": "Subir balançando tira o trabalho do abdômen. Suba devagar e desça com o mesmo controle."
+  },
+  {
+   "title": "Puxar o pescoço",
+   "text": "Deixe as mãos leves; o movimento vem do abdômen, não do pescoço."
+  },
+  {
+   "title": "Pés saindo do chão",
+   "text": "Se os pés levantam, o quadril está fazendo o trabalho. Dobre mais os joelhos ou apoie os pés."
+  },
+  {
+   "title": "Lombar dolorida",
+   "text": "Pare e prefira o abdominal curto; o abdominal completo exige mais dos flexores do quadril."
+  }
+ ],
+ "groups": [
+  {
+   "id": "abdomen",
+   "label": "Reto do abdômen",
+   "role": "principal",
+   "note": "Dobra a coluna e leva o tórax em direção ao quadril.",
+   "pieces": [
+    {
+     "name": "Rectus abdominis muscle",
+     "kind": "spine"
+    }
+   ]
+  },
+  {
+   "id": "obliquos",
+   "label": "Oblíquos",
+   "role": "apoio",
+   "note": "Ajudam a dobrar o tronco e a firmar as costelas.",
+   "pieces": [
+    {
+     "name": "External abdominal oblique muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Internal abdominal oblique muscle",
+     "kind": "spine"
+    }
+   ]
+  },
+  {
+   "id": "flexores",
+   "label": "Flexores do quadril",
+   "role": "apoio",
+   "note": "Trabalham mais na segunda metade da subida, quando a coluna já está dobrada.",
+   "pieces": [
+    {
+     "name": "Iliacus muscle",
+     "kind": "hipFemur"
+    },
+    {
+     "name": "Psoas major",
+     "kind": "spineFemur"
+    },
+    {
+     "name": "Rectus femoris muscle",
+     "kind": "rectus"
+    }
+   ]
+  }
+ ],
+ "asset": "situp"
+}

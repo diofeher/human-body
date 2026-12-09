@@ -1,6 +1,6 @@
 export type PieceKind =
   | 'hipFemur' | 'vasti' | 'rectus' | 'hamstring' | 'bicepsShort' | 'gastroc' | 'soleus'
-  | 'trunkArm' | 'tricepsLong' | 'tricepsShort' | 'trunk' | 'thorax' | 'spine'
+  | 'trunkArm' | 'tricepsLong' | 'tricepsShort' | 'trunk' | 'thorax' | 'spine' | 'spineFemur'
 
 export interface Phase { id: string; label: string; seconds: number; from: number; to: number; cues: string[] }
 export interface MuscleGroup {
