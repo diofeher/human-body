@@ -35,9 +35,6 @@ Faltam 9, por ordem de recomendação:
    uma barra (`props`) e de mãos que seguram.
 
 ## Pendências
-- Ponte: o crânio fica até 85 mm abaixo do chão no topo. O teste (`KNOWN_BELOW_FLOOR_MM`) permite esse
-  valor; remover a exceção quando a cabeça girar.
-- Perdigueiro: a cabeça acompanha o tronco e encosta no chão.
 - Perdigueiro e inseto morto mostram só um lado (braço direito e perna esquerda); a instrução manda
   trocar o lado na repetição seguinte.
 - Bom-dia: uma ponta dos isquiotibiais se afasta das outras perto da pelve no fundo.

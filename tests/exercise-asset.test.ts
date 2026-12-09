@@ -9,8 +9,6 @@ const SEGMENTS = [
 ] as const
 const SPINE = SEGMENTS.slice(10)
 
-// Measured when the floor check was added; each is a flaw to fix (see TODO.md), and none may get worse.
-const KNOWN_BELOW_FLOOR_MM: Record<string, number> = { ponte: 90 }
 
 describe.each(Object.values(EXERCISES))('$id', exercise => {
   const GLB = `public/exercises/${exercise.asset ?? exercise.motion.type}.glb`
@@ -69,7 +67,7 @@ describe.each(Object.values(EXERCISES))('$id', exercise => {
 
   test('bones stay above the floor and out of props', () => {
     const { clearance } = manifest()
-    expect(clearance.floorMm).toBeLessThanOrEqual(KNOWN_BELOW_FLOOR_MM[exercise.id] ?? 10)
+    expect(clearance.floorMm).toBeLessThanOrEqual(10)
     expect(clearance.propMm).toBeLessThanOrEqual(10)
   })
 
