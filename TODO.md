@@ -21,20 +21,20 @@ os músculos, o movimento das articulações e a execução. Um push em `main` p
 ## Exercícios (19 pedidos)
 Publicados: agachamento, avanço parado, flexão de braços (#2); ponte de glúteos e elevação de
 panturrilha (#3); bom-dia, terra unilateral, abdução deitado, cadeirinha, prancha e mergulho no banco
-(#4); perdigueiro e inseto morto (#7).
+(#4); perdigueiro e inseto morto (#7); abdominal curto, abdominal completo e super-homem
+(coluna que dobra e cabeça que gira).
 
-Faltam 9, por ordem de recomendação:
-1. **Coluna que dobra e cabeça que gira** (abdominal curto, abdominal completo, super-homem).
-   Proposta: dividir o esqueleto em três peças: pelve (sacro, L1–L5 hoje no `trunk`), tórax (T1–T12,
-   costelas, esterno, e braços presos a ele) e cabeça (crânio e C1–C7), com articulações em T12/L1 e
-   em C7. Os músculos do tronco passam a ter pesos entre as peças (como `hipFemur`). Também resolve a
-   cabeça que atravessa o chão na ponte e que encosta no chão no perdigueiro.
-2. **Escápula e clavícula móveis** (barra fixa, remada invertida, flexão pike, elevação de braços,
+Faltam 6, por ordem de recomendação:
+1. **Escápula e clavícula móveis** (barra fixa, remada invertida, flexão pike, elevação de braços,
    polichinelo, burpee). Muda todos os exercícios com braço (flexão e mergulho hoje deixam a escápula
    parada). Precisa de design e de decisão antes de começar. Barra fixa e remada também precisam de
    uma barra (`props`) e de mãos que seguram.
 
 ## Pendências
+- Coluna: lombar e cervical dobram vértebra a vértebra; o tórax (T1–T12, costelas, esterno, escápula)
+  é um bloco rígido, sem flexão torácica. Músculos do tronco que acompanham a coluna usam `spine`
+  (ou `spineFemur` para o psoas); `trunk` e `thorax` seguem rígidos com a pelve e o tórax.
+- Esterno e processo xifoide são placas finas e não servem como `solids` (o sinal da distância muda).
 - Perdigueiro e inseto morto mostram só um lado (braço direito e perna esquerda); a instrução manda
   trocar o lado na repetição seguinte.
 - Bom-dia: uma ponta dos isquiotibiais se afasta das outras perto da pelve no fundo.
@@ -55,7 +55,7 @@ Faltam 9, por ordem de recomendação:
 ## Antes de publicar para outras pessoas
 - Revisão dos movimentos, das instruções de execução, dos erros comuns e dos músculos por um
   profissional qualificado (fisioterapeuta ou profissional de educação física). A aprovação de
-  2026-11-27 cobre só agachamento, avanço e flexão; os outros 10 continuam "não revisado".
+  2026-11-27 cobre só agachamento, avanço e flexão; os outros 13 continuam "não revisado".
 - O destaque indica os músculos normalmente usados, não mede a ativação.
 - Verificar a licença de qualquer material novo (modelos, capturas de movimento).
 - Qualquer mudança no movimento, nas orientações, nos erros comuns ou nos músculos pede nova revisão.
