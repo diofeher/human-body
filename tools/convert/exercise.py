@@ -302,6 +302,37 @@ def pushup_pose(p):
     return {'r': {**body, 'toes': lerp(np.eye(4), toes, into), 'arm': t_upper, 'ulna': t_lower,
                   'radius': t_radius, 'hand': t_hand}}, world, angles
 
+LUMBAR_SHARE = [0.25, 0.25, 0.20, 0.15, 0.10, 0.05]  # joints S1/L5, L5/L4 ... L1/T12
+CERVICAL_SHARE = [0.25, 0.25, 0.20, 0.15, 0.15]       # joints T1/C7, C7/C6 ... C4/C3
+
+def body_centre(name):
+    """middle of a vertebral body: the front third of the bone's depth, where the disc is"""
+    co = coords(bones[name])
+    front = co[:, 1] < co[:, 1].min() + 0.35 * np.ptp(co[:, 1])
+    return np.array([co[:, 0].mean(), co[front, 1].mean(), (co[:, 2].min() + co[:, 2].max()) / 2])
+
+def spine_pivots():
+    names = ['Vertebra L5', 'Vertebra L4', 'Vertebra L3', 'Vertebra L2', 'Vertebra L1', 'Vertebra T12', 'Vertebra T1',
+             'Vertebra C7', 'Vertebra C6', 'Vertebra C5', 'Vertebra C4', 'Vertebra C3', 'Axis (C2)']
+    c = dict(zip(['L5', 'L4', 'L3', 'L2', 'L1', 'T12', 'T1', 'C7', 'C6', 'C5', 'C4', 'C3', 'C2'], map(body_centre, names)))
+    mid = lambda a, b: (c[a] + c[b]) / 2
+    return {'L5': c['L5'] + (c['L5'] - c['L4']) / 2, 'L4': mid('L5', 'L4'), 'L3': mid('L4', 'L3'),
+            'L2': mid('L3', 'L2'), 'L1': mid('L2', 'L1'), 'thorax': mid('L1', 'T12'),
+            'C7': mid('T1', 'C7'), 'C6': mid('C7', 'C6'), 'C5': mid('C6', 'C5'), 'C4': mid('C5', 'C4'),
+            'C3': mid('C4', 'C3'), 'head': mid('C3', 'C2')}
+
+def spine_chain(pelvis, lumbar, cervical, nod):
+    """Matrices for L5 ... thorax, C7 ... head. Each joint turns everything above it about its disc;
+    positive = flexion (the top leans forward). The thorax is one rigid block between the two curves."""
+    pivots = spine_pivots()
+    angles = dict(zip(SPINE[:6], (lumbar * f for f in LUMBAR_SHARE)))
+    angles.update(zip(SPINE[6:11], (cervical * f for f in CERVICAL_SHARE)))
+    angles['head'] = nod
+    matrices, parent = {}, pelvis
+    for name in SPINE:
+        parent = matrices[name] = parent @ move(angles[name], pivots[name], pivots[name])
+    return matrices
+
 def free_pose(p):
     """Any exercise given as joint angles (degrees, positive = flexion) at its start and end.
     The pelvis stays upright in the body's frame; `world` places the body so that one joint
@@ -315,13 +346,18 @@ def free_pose(p):
     joint = {'shoulder': SHOULDER, 'hip': HIP, 'ball': BALL}[anchor['joint']]
     # `roll` turns the lying body about its long axis, to put it on one side
     pitch = axis_rot((0, 1, 0), value('body', 'roll')) @ rot(value('body', 'pitch'))
-    segment = {'shoulder': 'trunk', 'hip': 'trunk', 'ball': 'toes'}[anchor['joint']]
+    segment = {'shoulder': 'thorax', 'hip': 'trunk', 'ball': 'toes'}[anchor['joint']]
     # `endAt` lets the fixed joint travel in a straight line, as in a wall sit or a dip
     at = lerp(np.array(anchor['at'], float), np.array(anchor.get('endAt', anchor['at']), float), depth)
     def world_for(point):
         return about(pitch, point, lerp(point, at, into))
     # planted feet need the world first; they are only used with an anchor on the trunk
-    assert 'plant' not in MOTION or segment == 'trunk'
+    assert 'plant' not in MOTION or segment != 'toes'
+    spine = {key: value('spine', key) for key in ('lumbar', 'cervical', 'nod')}
+    assert not (any(spine.values()) and segment == 'thorax' and 'wrist' in MOTION.get('plant', {})), \
+        'a spine curve with hands planted needs the shoulder worked out in the thorax frame'
+    bent = spine_chain(np.eye(4), *spine.values())
+    t_thorax = bent['thorax']
     inverse = np.linalg.inv(world_for(joint))
     sides, angles_by_side = {}, {}
     for side in MOTION['sides']:
@@ -342,7 +378,7 @@ def free_pose(p):
             t_shank = t_thigh @ move(knee_flex, KNEE, KNEE)
             t_foot = t_shank @ move(-value(leg, 'dorsiflexion'), ANKLE, ANKLE)
             t_toes = t_foot @ move(-value(leg, 'toes'), BALL, BALL)
-        upper = about(axis_rot((0, 1, 0), value(arm, 'abduction')) @ rot(-value(arm, 'shoulder')), SHOULDER, SHOULDER)
+        upper = t_thorax @ about(axis_rot((0, 1, 0), value(arm, 'abduction')) @ rot(-value(arm, 'shoulder')), SHOULDER, SHOULDER)
         lower = upper @ move(-value(arm, 'elbow'), ELBOW, ELBOW)
         radius = lower @ pronation(value(arm, 'pronation'))
         hand = radius @ move(-value(arm, 'wrist'), WRIST, WRIST)
@@ -365,12 +401,13 @@ def free_pose(p):
                 return angle_between(palm, flat @ np.array([0.0, -1, 0]))
             radius = lower @ pronation(min(range(-180, 181), key=palm_error) * into)
             hand = about(part(flat), WRIST, apply(radius, WRIST))
-        sides[side] = {'foot': t_foot, 'toes': t_toes, 'shank': t_shank, 'thigh': t_thigh,
+        sides[side] = {'foot': t_foot, 'toes': t_toes, 'shank': t_shank, 'thigh': t_thigh, **bent,
                        'patella': t_thigh @ move(knee_flex * 0.7, KNEE, KNEE), 'trunk': np.eye(4),
                        'arm': upper, 'ulna': lower, 'radius': radius, 'hand': hand}
         angles_by_side[side] = {'Quadril': hip_flex, 'Joelho': knee_flex, 'Ombro': shoulder_flex,
                                 'Cotovelo': elbow_flex, 'Tornozelo': value(leg, 'dorsiflexion'),
-                                'Abdução': value(leg, 'abduction')}
+                                'Abdução': value(leg, 'abduction'), 'Lombar': spine['lumbar'],
+                                'Pescoço': spine['cervical']}
     world = world_for(apply(sides['r'][segment], joint))
     return sides, world, {label: angles_by_side['r'][label] for label in MOTION['readout']}
 
