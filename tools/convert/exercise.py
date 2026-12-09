@@ -505,18 +505,39 @@ def neighbours(values, edges):
     np.add.at(total, edges[:, 1], values[edges[:, 0]])
     return total
 
+def spine_weights(points):
+    """Skin over the spine by nearness to bone: a vertex follows the segments whose bones are close to it
+    (inverse distance cubed). An abdominal wall far in front of the vertebrae follows the ribs and the
+    pelvis, a muscle beside the vertebrae follows them one by one."""
+    names = {s: [n for n in bones if segment_of(n) == s] for s in SPINE + ['trunk']}
+    distance = {}
+    for segment, members in names.items():
+        tree = kdtree.KDTree(sum(len(bones[n].vertices) for n in members))
+        i = 0
+        for n in members:
+            for v in bones[n].vertices:
+                tree.insert(v.co, i)
+                i += 1
+        tree.balance()
+        distance[segment] = np.array([tree.find(Vector(p))[2] for p in points])
+    w = {s: 1 / (d + 0.01) ** 3 for s, d in distance.items()}
+    total = sum(w.values())
+    return {s: v / total for s, v in w.items()}
+
 def weights_for(piece, points, edges, degree):
     kind, z = piece['kind'], points[:, 2]
     below = lambda band: smooth01((band[0] - z) / (band[0] - band[1]))
     if kind in ('hipFemur', 'rectus', 'hamstring', 'trunkArm', 'tricepsLong'):
         u = attachment_field(piece, points, edges, degree)
-    if kind == 'trunkArm':
+    if kind == 'spine':
+        w = spine_weights(points)
+    elif kind == 'trunkArm':
         a = smooth01(u)
-        w = {'trunk': 1 - a, 'arm': a}
+        w = {'thorax': 1 - a, 'arm': a}
     elif kind in ('tricepsLong', 'tricepsShort'):
         top = smooth01(1 - u / 0.3) if kind == 'tricepsLong' else np.zeros(len(z))
         low = below(ELBOW_BAND)
-        w = {'trunk': top, 'arm': (1 - top) * (1 - low), 'ulna': (1 - top) * low}
+        w = {'thorax': top, 'arm': (1 - top) * (1 - low), 'ulna': (1 - top) * low}
     elif kind == 'hipFemur':
         a = smooth01(u)
         w = {'trunk': 1 - a, 'thigh': a}
@@ -596,7 +617,7 @@ moving = []
 for piece in pieces:
     o = decimated(piece['node'], piece['mesh'], MUSCLE_RATIO)
     piece['object'] = o
-    if piece['kind'] == 'trunk':
+    if piece['kind'] in ('trunk', 'thorax'):
         continue
     points = coords(o.data)
     edges = np.array([e.vertices for e in o.data.edges])
@@ -747,10 +768,10 @@ if renders:
             if not key.startswith('bone-midline'):
                 put(copies[key], apply(side_world(world, 'l') @ other[segment], rest_bones[key]) * mirror)
         for piece in pieces:
-            if piece['kind'] == 'trunk':
-                points = apply(world @ sides['r']['trunk'], piece['trunk_rest'])
+            if piece['kind'] in ('trunk', 'thorax'):
+                points = apply(world @ sides['r'][piece['kind']], piece['trunk_rest'])
                 put(piece['object'], points)
-                flipped = apply(side_world(world, 'l') @ other['trunk'], piece['trunk_rest'])
+                flipped = apply(side_world(world, 'l') @ other[piece['kind']], piece['trunk_rest'])
                 put(copies[piece['node']], flipped * mirror)
         for muscle in moving:
             if muscle['side'] == 'r':

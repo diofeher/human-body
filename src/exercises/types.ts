@@ -1,6 +1,6 @@
 export type PieceKind =
   | 'hipFemur' | 'vasti' | 'rectus' | 'hamstring' | 'bicepsShort' | 'gastroc' | 'soleus'
-  | 'trunkArm' | 'tricepsLong' | 'tricepsShort' | 'trunk'
+  | 'trunkArm' | 'tricepsLong' | 'tricepsShort' | 'trunk' | 'thorax' | 'spine'
 
 export interface Phase { id: string; label: string; seconds: number; from: number; to: number; cues: string[] }
 export interface MuscleGroup {
@@ -29,6 +29,9 @@ export interface Exercise {
   mistakes: { title: string; text: string }[]
   groups: MuscleGroup[]
 }
+
+/** pieces that move as one block with a bone segment; the rest deform. `spine` deforms between the vertebrae */
+export const RIGID_KINDS: Partial<Record<PieceKind, Segment>> = { trunk: 'trunk', thorax: 'thorax' }
 
 export type SpineSegment = 'thorax' | 'head' | 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'C3' | 'C4' | 'C5' | 'C6' | 'C7'
 /** `trunk` is the pelvis */

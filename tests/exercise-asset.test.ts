@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { EXERCISES } from '../src/exercises/registry'
-import { muscleNode, type Exercise, type ExerciseManifest } from '../src/exercises/types'
+import { muscleNode, RIGID_KINDS, type Exercise, type ExerciseManifest } from '../src/exercises/types'
 
 const SEGMENTS = [
   'toes', 'foot', 'shank', 'patella', 'thigh', 'trunk', 'arm', 'ulna', 'radius', 'hand',
@@ -22,18 +22,18 @@ describe.each(Object.values(EXERCISES))('$id', exercise => {
   }
   const twoSided = exercise.motion.type === 'lunge' || (exercise.motion.sides?.length ?? 1) > 1
   const pieces = exercise.groups.flatMap(group => group.pieces)
-  const deforming = pieces.filter(p => p.kind !== 'trunk')
+  const deforming = pieces.filter(p => !(p.kind in RIGID_KINDS))
 
   test('every listed muscle is in the asset, with one shape per stored depth', () => {
     const g = gltf()
     for (const piece of pieces) {
       const names = [muscleNode(piece.name)]
-      if (twoSided && piece.kind !== 'trunk') names.push(`left-${muscleNode(piece.name)}`)
+      if (twoSided && !(piece.kind in RIGID_KINDS)) names.push(`left-${muscleNode(piece.name)}`)
       for (const name of names) {
         const node = g.nodes.find((n: any) => n.name === name)
         expect(node, name).toBeDefined()
         const targets = g.meshes[node.mesh].primitives[0].targets?.length ?? 0
-        expect(targets, name).toBe(piece.kind === 'trunk' ? 0 : exercise.depths)
+        expect(targets, name).toBe(piece.kind in RIGID_KINDS ? 0 : exercise.depths)
       }
     }
   })
