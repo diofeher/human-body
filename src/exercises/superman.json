@@ -1,0 +1,240 @@
+{
+ "id": "super-homem",
+ "name": "Super-homem",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r"
+  ],
+  "anchor": {
+   "joint": "hip",
+   "at": [
+    -0.083,
+    0.02,
+    0.143
+   ]
+  },
+  "start": {
+   "body": {
+    "pitch": 91
+   },
+   "arm": {
+    "shoulder": 180,
+    "pronation": 90
+   },
+   "leg": {
+    "hip": 0,
+    "knee": 0
+   },
+   "spine": {
+    "lumbar": 0,
+    "cervical": 0
+   }
+  },
+  "end": {
+   "body": {
+    "pitch": 91
+   },
+   "arm": {
+    "shoulder": 180,
+    "pronation": 90
+   },
+   "leg": {
+    "hip": -25,
+    "knee": 0
+   },
+   "spine": {
+    "lumbar": -25,
+    "cervical": -15
+   }
+  },
+  "readout": [
+   "Lombar",
+   "Quadril"
+  ]
+ },
+ "solids": [
+  "Hip bone.r",
+  "Femur.r",
+  "Scapula.r",
+  "Twelfth rib.r",
+  "Eleventh rib.r",
+  "Tenth rib.r",
+  "Ninth rib.r",
+  "Eighth rib.r",
+  "Seventh rib.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.25,
+   0
+  ],
+  "direction": [
+   -1,
+   0.45,
+   0.35
+  ],
+  "distance": 3.8,
+  "renderScale": 2.4,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "top": [
+    -0.2,
+    1,
+    0.1
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Início",
+   "seconds": 1.2,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Deite de bruços, braços estendidos à frente e pernas esticadas.",
+    "Testa apoiada no chão, pescoço alinhado com a coluna."
+   ]
+  },
+  {
+   "id": "subida",
+   "label": "Subida",
+   "seconds": 2,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Expire e levante ao mesmo tempo braços, peito e pernas, poucos centímetros do chão.",
+    "Olhe para o chão, sem jogar a cabeça para trás."
+   ]
+  },
+  {
+   "id": "topo",
+   "label": "Sustentação",
+   "seconds": 1.5,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Contraia as costas e os glúteos. Os braços e as pernas ficam esticados e paralelos."
+   ]
+  },
+  {
+   "id": "volta",
+   "label": "Descida",
+   "seconds": 2,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Inspire e desça com controle, sem deixar o corpo cair."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Cabeça jogada para trás",
+   "text": "Olhe para o chão e mantenha o pescoço alinhado; levantar o queixo sobrecarrega a nuca."
+  },
+  {
+   "title": "Subir demais",
+   "text": "Poucos centímetros bastam. Subir mais arqueia a lombar sem trabalhar mais os músculos."
+  },
+  {
+   "title": "Pernas separadas ou dobradas",
+   "text": "Mantenha as pernas juntas e esticadas, com os glúteos contraídos."
+  },
+  {
+   "title": "Prender a respiração",
+   "text": "Respire normalmente na sustentação."
+  }
+ ],
+ "groups": [
+  {
+   "id": "eretores",
+   "label": "Eretores da espinha",
+   "role": "principal",
+   "note": "Estendem a coluna e levantam o tronco.",
+   "pieces": [
+    {
+     "name": "Iliocostalis lumborum muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Iliocostalis thoracis muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Iliocostalis colli muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Longissimus thoracis muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Longissimus colli muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Longissimus capitis muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Spinalis thoracis muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Spinalis colli muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Spinalis capitis muscle",
+     "kind": "spine"
+    }
+   ]
+  },
+  {
+   "id": "gluteo",
+   "label": "Glúteo máximo",
+   "role": "apoio",
+   "note": "Estende o quadril e levanta as pernas.",
+   "pieces": [
+    {
+     "name": "Gluteus maximus muscle",
+     "kind": "hipFemur"
+    }
+   ]
+  },
+  {
+   "id": "isquiotibiais",
+   "label": "Isquiotibiais",
+   "role": "apoio",
+   "note": "Ajudam a estender o quadril.",
+   "pieces": [
+    {
+     "name": "Long head of biceps femoris",
+     "kind": "hamstring"
+    },
+    {
+     "name": "Semitendinosus muscle",
+     "kind": "hamstring"
+    },
+    {
+     "name": "Semimembranosus muscle",
+     "kind": "hamstring"
+    },
+    {
+     "name": "Short head of biceps femoris",
+     "kind": "bicepsShort"
+    }
+   ]
+  }
+ ],
+ "asset": "superman"
+}
