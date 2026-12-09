@@ -3,7 +3,11 @@ import { describe, expect, test } from 'vitest'
 import { EXERCISES } from '../src/exercises/registry'
 import { muscleNode, type Exercise, type ExerciseManifest } from '../src/exercises/types'
 
-const SEGMENTS = ['toes', 'foot', 'shank', 'patella', 'thigh', 'trunk', 'arm', 'ulna', 'radius', 'hand'] as const
+const SEGMENTS = [
+  'toes', 'foot', 'shank', 'patella', 'thigh', 'trunk', 'arm', 'ulna', 'radius', 'hand',
+  'thorax', 'head', 'L1', 'L2', 'L3', 'L4', 'L5', 'C3', 'C4', 'C5', 'C6', 'C7',
+] as const
+const SPINE = SEGMENTS.slice(10)
 
 // Measured when the floor check was added; each is a flaw to fix (see TODO.md), and none may get worse.
 const KNOWN_BELOW_FLOOR_MM: Record<string, number> = { ponte: 90 }
@@ -45,6 +49,15 @@ describe.each(Object.values(EXERCISES))('$id', exercise => {
       }
     }
     for (const angle of m.angles) expect(angle.values).toHaveLength(exercise.depths)
+  })
+
+  test('a spine segment equals the pelvis when the exercise has no spine motion', () => {
+    const { start, end } = exercise.motion as { start?: Record<string, unknown>; end?: Record<string, unknown> }
+    if (start?.spine || end?.spine) return
+    const m = manifest()
+    for (const frames of [m.segments, m.leftSegments ?? m.segments])
+      for (const name of SPINE)
+        frames[name].forEach((matrix, i) => matrix.forEach((v, k) => expect(v).toBeCloseTo(frames.trunk[i][k], 6)))
   })
 
   test('muscles stay out of bone and do not jump', () => {

@@ -30,7 +30,10 @@ export interface Exercise {
   groups: MuscleGroup[]
 }
 
-export type Segment = 'toes' | 'foot' | 'shank' | 'patella' | 'thigh' | 'trunk' | 'arm' | 'ulna' | 'radius' | 'hand'
+export type SpineSegment = 'thorax' | 'head' | 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'C3' | 'C4' | 'C5' | 'C6' | 'C7'
+/** `trunk` is the pelvis */
+export type Segment =
+  | 'toes' | 'foot' | 'shank' | 'patella' | 'thigh' | 'trunk' | 'arm' | 'ulna' | 'radius' | 'hand' | SpineSegment
 export type SegmentFrames = Record<Segment, number[][]>
 
 /** written by tools/convert/exercise.py next to the GLB */

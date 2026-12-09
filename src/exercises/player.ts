@@ -97,7 +97,8 @@ export async function createPlayer(container: HTMLElement, exercise: Exercise) {
 
   for (const segment of Object.keys(manifest.segments) as Segment[])
     if (found.has(`bone-${segment}`)) place(`bone-${segment}`, [right, left], materials.bone, segment)
-  place('bone-midline', [midline], materials.bone, 'trunk')
+  for (const segment of Object.keys(manifest.segments) as Segment[])
+    if (found.has(`bone-midline-${segment}`)) place(`bone-midline-${segment}`, [midline], materials.bone, segment)
   for (const group of exercise.groups) {
     for (const piece of group.pieces) {
       const node = muscleNode(piece.name)

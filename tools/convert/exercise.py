@@ -70,6 +70,20 @@ def required(name):
 FOOT = r'talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|phalanx.*foot|sesamoid bones of foot'
 ARM = r'humerus|radius|ulna|scaphoid|lunate|triquetrum|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|phalanx.*hand'
 
+# bottom to top; `thorax` is one rigid block (T1-T12, ribs, sternum, shoulder girdle)
+SPINE = ['L5', 'L4', 'L3', 'L2', 'L1', 'thorax', 'C7', 'C6', 'C5', 'C4', 'C3', 'head']
+LEVELS = {(s[0].lower(), int(s[1])) for s in SPINE if len(s) == 2}
+HEAD = (r'atlas|axis|occipital|frontal|sphenoid|ethmoid|vomer|sinus|mandible|hyoid|cartilage$|parietal|temporal|'
+        r'maxilla|zygomatic|nasal|lacrimal|palatine|incus|malleus|stapes|tooth|molar|premolar|canine|incisor|concha')
+THORAX = r'vertebra t\d|rib\b|costal cartilage|sternum|manubrium|xiphoid|clavicle|scapula'
+
+def with_spine(sides):
+    """Every pose names all the spine segments; those it does not bend move with the pelvis."""
+    for matrices in sides.values():
+        for name in SPINE:
+            matrices.setdefault(name, matrices['trunk'])
+    return sides
+
 def segment_of(name):
     base = re.sub(r'\.r$', '', name).lower()
     if re.search(FOOT, base): return 'toes' if 'phalanx' in base else 'foot'
@@ -79,7 +93,11 @@ def segment_of(name):
     if base == 'humerus': return 'arm'
     if base in ('ulna', 'radius'): return base
     if re.search(ARM, base): return 'hand'
-    return 'trunk'
+    vertebra = re.fullmatch(r'vertebra ([lc])(\d)', base)
+    if vertebra and (vertebra[1], int(vertebra[2])) in LEVELS: return vertebra[1].upper() + vertebra[2]
+    if re.search(HEAD, base): return 'head'
+    if re.search(THORAX, base): return 'thorax'
+    return 'trunk'  # pelvis: sacrum, coccyx, hip bone
 
 bone_names = [s['sourceName'] for s in STRUCTURES if s['layer'] == 'esqueleto' and not s['sourceName'].endswith('.l')]
 bones = {n: required(n) for n in bone_names}
@@ -356,7 +374,15 @@ def free_pose(p):
     world = world_for(apply(sides['r'][segment], joint))
     return sides, world, {label: angles_by_side['r'][label] for label in MOTION['readout']}
 
-pose = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}[MOTION['type']]
+POSES = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}
+
+def pose_for(motion_type):
+    def posed(p):
+        sides, world, angles = POSES[motion_type](p)
+        return with_spine(sides), world, angles
+    return posed
+
+pose = pose_for(MOTION['type'])
 MIRROR = np.diag([-1.0, 1, 1, 1])
 
 def side_world(world, side):
@@ -373,7 +399,7 @@ def clearance(stored, detail=False):
     """How far the bones go below the floor (z = 0) or into a prop, in mm, over the whole movement."""
     boxes = [(np.array([px, -pz, py]) - np.array([w, d, h]) / 2, np.array([px, -pz, py]) + np.array([w, d, h]) / 2)
              for (w, h, d), (px, py, pz) in ((p['box'], p['at']) for p in EX.get('props', []))]
-    rest = {n: (coords(m), segment_of(n) if n.endswith('.r') else 'trunk') for n, m in bones.items()}
+    rest = {n: (coords(m), segment_of(n)) for n, m in bones.items()}
     floor, prop, worst = 0.0, 0.0, {}
     for sides, world, _ in stored:
         clouds = [(n, apply(world @ sides['r'][seg], co)) for n, (co, seg) in rest.items()]
@@ -402,7 +428,7 @@ if os.environ.get('CLEARANCE_ONLY'):
     for path in os.environ['CLEARANCE_ONLY'].split(','):
         EX = json.load(open(path, encoding='utf-8'))
         MOTION = EX['motion']
-        pose = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}[MOTION['type']]
+        pose = pose_for(MOTION['type'])
         print('CLEARANCE', path, clearance([pose(i / (DEPTHS - 1)) for i in range(DEPTHS)], detail=True))
     raise SystemExit(0)
 
@@ -621,16 +647,14 @@ def merged(name, meshes):
 
 grouped = {}
 for name, mesh in bones.items():
-    key = 'bone-' + (segment_of(name) if name.endswith('.r') else 'midline')
-    if not name.endswith('.r'):
-        assert segment_of(name) == 'trunk', name
+    key = 'bone-' + ('' if name.endswith('.r') else 'midline-') + segment_of(name)
     small = decimated('tmp', mesh, BONE_RATIO)
     grouped.setdefault(key, []).append(small.data)
     bpy.data.objects.remove(small)
 bone_objects = {key: add(key, merged(key, meshes)) for key, meshes in grouped.items()}
 
 def segment_of_node(key):
-    return 'trunk' if key == 'bone-midline' else key.split('-', 1)[1]
+    return key.rsplit('-', 1)[1]
 
 # ---- optional check renders ----
 if renders:
@@ -669,7 +693,7 @@ if renders:
         copies[key] = o
         return o
     for key, o in bone_objects.items():
-        if key != 'bone-midline':
+        if not key.startswith('bone-midline'):
             duplicate(key, o, True)
     shades = [(0.75, 0.12, 0.1, 1), (0.95, 0.45, 0.2, 1), (0.6, 0.1, 0.4, 1), (0.2, 0.4, 0.8, 1)]
     for muscle in moving:
@@ -683,7 +707,7 @@ if renders:
         for key, o in bone_objects.items():
             segment = segment_of_node(key)
             put(o, apply(world @ sides['r'][segment], rest_bones[key]))
-            if key != 'bone-midline':
+            if not key.startswith('bone-midline'):
                 put(copies[key], apply(side_world(world, 'l') @ other[segment], rest_bones[key]) * mirror)
         for piece in pieces:
             if piece['kind'] == 'trunk':
