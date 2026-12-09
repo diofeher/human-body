@@ -13,7 +13,7 @@
    "at": [
     -0.083,
     0.02,
-    0.11
+    0.117
    ]
   },
   "plant": {
@@ -46,7 +46,7 @@
   },
   "readout": [
    "Lombar",
-   "Joelho"
+   "Pescoço"
   ]
  },
  "solids": [

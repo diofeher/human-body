@@ -75,3 +75,25 @@ describe.each(Object.values(EXERCISES))('$id', exercise => {
     expect(statSync(GLB).size + statSync(MANIFEST).size).toBeLessThanOrEqual(4e6)
   })
 })
+
+/** angle in degrees of the turn from segment `from` to segment `to` at one stored depth */
+function turn(frames: Record<string, number[][]>, from: string, to: string, depth: number) {
+  const r = (m: number[]) => [0, 1, 2].map(row => [0, 1, 2].map(col => m[col * 4 + row]))
+  const a = r(frames[from][depth]), b = r(frames[to][depth])
+  // trace of b * a^T
+  const trace = [0, 1, 2].reduce((sum, i) => sum + [0, 1, 2].reduce((s, k) => s + b[i][k] * a[i][k], 0), 0)
+  return (Math.acos(Math.min(1, Math.max(-1, (trace - 1) / 2))) * 180) / Math.PI
+}
+
+describe('the spine curves in the crunch', () => {
+  const m: ExerciseManifest = JSON.parse(readFileSync('public/exercises/crunch.json', 'utf8'))
+  const last = m.depths - 1
+
+  test('the thorax turns by the lumbar angle and the vertebrae share it in order', () => {
+    const lumbar = (EXERCISES['abdominal-curto'].motion as any).end.spine.lumbar
+    const angles = ['L5', 'L4', 'L3', 'L2', 'L1', 'thorax'].map(name => turn(m.segments, 'trunk', name, last))
+    expect(angles[5]).toBeCloseTo(lumbar, 0)
+    for (let i = 1; i < angles.length; i++) expect(angles[i]).toBeGreaterThan(angles[i - 1])
+    expect(turn(m.segments, 'trunk', 'thorax', 0)).toBeCloseTo(0, 3)
+  })
+})
