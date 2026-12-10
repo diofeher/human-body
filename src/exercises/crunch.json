@@ -1,0 +1,176 @@
+{
+ "id": "abdominal-curto",
+ "name": "Abdominal curto",
+ "reviewed": false,
+ "depths": 11,
+ "motion": {
+  "type": "free",
+  "sides": [
+   "r"
+  ],
+  "anchor": {
+   "joint": "hip",
+   "at": [
+    -0.083,
+    0.02,
+    0.117
+   ]
+  },
+  "plant": {
+   "ankle": [
+    -0.36,
+    0.07
+   ]
+  },
+  "start": {
+   "body": {
+    "pitch": -91
+   },
+   "arm": {
+    "shoulder": 40,
+    "elbow": 130
+   }
+  },
+  "end": {
+   "body": {
+    "pitch": -91
+   },
+   "arm": {
+    "shoulder": 40,
+    "elbow": 130
+   },
+   "spine": {
+    "lumbar": 35,
+    "cervical": 15
+   }
+  },
+  "readout": [
+   "Lombar",
+   "Pescoço"
+  ]
+ },
+ "solids": [
+  "Hip bone.r",
+  "Femur.r",
+  "Eleventh rib.r",
+  "Twelfth rib.r",
+  "Tenth rib.r",
+  "Ninth rib.r"
+ ],
+ "camera": {
+  "target": [
+   0,
+   0.25,
+   0
+  ],
+  "direction": [
+   -1,
+   0.45,
+   0.35
+  ],
+  "distance": 3.8,
+  "renderScale": 2.4,
+  "renderViews": {
+   "side": [
+    -1,
+    0,
+    0
+   ],
+   "top": [
+    -0.2,
+    1,
+    0.1
+   ]
+  }
+ },
+ "phases": [
+  {
+   "id": "inicio",
+   "label": "Início",
+   "seconds": 1.2,
+   "from": 0,
+   "to": 0,
+   "cues": [
+    "Deite de costas, joelhos dobrados e pés apoiados no chão.",
+    "Mãos no peito ou ao lado da cabeça, sem puxar o pescoço."
+   ]
+  },
+  {
+   "id": "subida",
+   "label": "Subida",
+   "seconds": 2,
+   "from": 0,
+   "to": 1,
+   "cues": [
+    "Expire e leve as costelas em direção ao quadril, descolando só as escápulas do chão.",
+    "O queixo fica afastado do peito, como se segurasse uma laranja."
+   ]
+  },
+  {
+   "id": "pausa",
+   "label": "Pausa",
+   "seconds": 1,
+   "from": 1,
+   "to": 1,
+   "cues": [
+    "Contraia o abdômen por um instante.",
+    "A lombar continua apoiada no chão."
+   ]
+  },
+  {
+   "id": "volta",
+   "label": "Descida",
+   "seconds": 2,
+   "from": 1,
+   "to": 0,
+   "cues": [
+    "Inspire e desça devagar, sem deixar a cabeça cair."
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "title": "Puxar o pescoço",
+   "text": "Deixe as mãos leves ou cruzadas no peito; o movimento vem do abdômen, não do pescoço."
+  },
+  {
+   "title": "Subir demais",
+   "text": "No abdominal curto só as escápulas saem do chão. Subir mais passa o trabalho para os flexores do quadril."
+  },
+  {
+   "title": "Prender a respiração",
+   "text": "Expire na subida e inspire na descida."
+  }
+ ],
+ "groups": [
+  {
+   "id": "abdomen",
+   "label": "Reto do abdômen",
+   "role": "principal",
+   "note": "Dobra a coluna e aproxima as costelas do quadril.",
+   "pieces": [
+    {
+     "name": "Rectus abdominis muscle",
+     "kind": "spine"
+    }
+   ]
+  },
+  {
+   "id": "obliquos",
+   "label": "Oblíquos",
+   "role": "apoio",
+   "note": "Ajudam a dobrar o tronco e a firmar as costelas.",
+   "pieces": [
+    {
+     "name": "External abdominal oblique muscle",
+     "kind": "spine"
+    },
+    {
+     "name": "Internal abdominal oblique muscle",
+     "kind": "spine"
+    }
+   ]
+  }
+ ],
+ "asset": "crunch"
+}

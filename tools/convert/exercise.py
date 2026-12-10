@@ -70,6 +70,20 @@ def required(name):
 FOOT = r'talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|phalanx.*foot|sesamoid bones of foot'
 ARM = r'humerus|radius|ulna|scaphoid|lunate|triquetrum|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|phalanx.*hand'
 
+# bottom to top; `thorax` is one rigid block (T1-T12, ribs, sternum, shoulder girdle)
+SPINE = ['L5', 'L4', 'L3', 'L2', 'L1', 'thorax', 'C7', 'C6', 'C5', 'C4', 'C3', 'head']
+LEVELS = {(s[0].lower(), int(s[1])) for s in SPINE if len(s) == 2}
+HEAD = (r'atlas|axis|occipital|frontal|sphenoid|ethmoid|vomer|sinus|mandible|hyoid|cartilage$|parietal|temporal|'
+        r'maxilla|zygomatic|nasal|lacrimal|palatine|incus|malleus|stapes|tooth|molar|premolar|canine|incisor|concha')
+THORAX = r'vertebra t\d|rib\b|costal cartilage|sternum|manubrium|xiphoid|clavicle|scapula'
+
+def with_spine(sides):
+    """Every pose names all the spine segments; those it does not bend move with the pelvis."""
+    for matrices in sides.values():
+        for name in SPINE:
+            matrices.setdefault(name, matrices['trunk'])
+    return sides
+
 def segment_of(name):
     base = re.sub(r'\.r$', '', name).lower()
     if re.search(FOOT, base): return 'toes' if 'phalanx' in base else 'foot'
@@ -79,7 +93,11 @@ def segment_of(name):
     if base == 'humerus': return 'arm'
     if base in ('ulna', 'radius'): return base
     if re.search(ARM, base): return 'hand'
-    return 'trunk'
+    vertebra = re.fullmatch(r'vertebra ([lc])(\d)', base)
+    if vertebra and (vertebra[1], int(vertebra[2])) in LEVELS: return vertebra[1].upper() + vertebra[2]
+    if re.search(HEAD, base): return 'head'
+    if re.search(THORAX, base): return 'thorax'
+    return 'trunk'  # pelvis: sacrum, coccyx, hip bone
 
 bone_names = [s['sourceName'] for s in STRUCTURES if s['layer'] == 'esqueleto' and not s['sourceName'].endswith('.l')]
 bones = {n: required(n) for n in bone_names}
@@ -284,6 +302,37 @@ def pushup_pose(p):
     return {'r': {**body, 'toes': lerp(np.eye(4), toes, into), 'arm': t_upper, 'ulna': t_lower,
                   'radius': t_radius, 'hand': t_hand}}, world, angles
 
+LUMBAR_SHARE = [0.25, 0.25, 0.20, 0.15, 0.10, 0.05]  # joints S1/L5, L5/L4 ... L1/T12
+CERVICAL_SHARE = [0.25, 0.25, 0.20, 0.15, 0.15]       # joints T1/C7, C7/C6 ... C4/C3
+
+def body_centre(name):
+    """middle of a vertebral body: the front third of the bone's depth, where the disc is"""
+    co = coords(bones[name])
+    front = co[:, 1] < co[:, 1].min() + 0.35 * np.ptp(co[:, 1])
+    return np.array([co[:, 0].mean(), co[front, 1].mean(), (co[:, 2].min() + co[:, 2].max()) / 2])
+
+def spine_pivots():
+    names = ['Vertebra L5', 'Vertebra L4', 'Vertebra L3', 'Vertebra L2', 'Vertebra L1', 'Vertebra T12', 'Vertebra T1',
+             'Vertebra C7', 'Vertebra C6', 'Vertebra C5', 'Vertebra C4', 'Vertebra C3', 'Axis (C2)']
+    c = dict(zip(['L5', 'L4', 'L3', 'L2', 'L1', 'T12', 'T1', 'C7', 'C6', 'C5', 'C4', 'C3', 'C2'], map(body_centre, names)))
+    mid = lambda a, b: (c[a] + c[b]) / 2
+    return {'L5': c['L5'] + (c['L5'] - c['L4']) / 2, 'L4': mid('L5', 'L4'), 'L3': mid('L4', 'L3'),
+            'L2': mid('L3', 'L2'), 'L1': mid('L2', 'L1'), 'thorax': mid('L1', 'T12'),
+            'C7': mid('T1', 'C7'), 'C6': mid('C7', 'C6'), 'C5': mid('C6', 'C5'), 'C4': mid('C5', 'C4'),
+            'C3': mid('C4', 'C3'), 'head': mid('C3', 'C2')}
+
+def spine_chain(pelvis, lumbar, cervical, nod):
+    """Matrices for L5 ... thorax, C7 ... head. Each joint turns everything above it about its disc;
+    positive = flexion (the top leans forward). The thorax is one rigid block between the two curves."""
+    pivots = spine_pivots()
+    angles = dict(zip(SPINE[:6], (lumbar * f for f in LUMBAR_SHARE)))
+    angles.update(zip(SPINE[6:11], (cervical * f for f in CERVICAL_SHARE)))
+    angles['head'] = nod
+    matrices, parent = {}, pelvis
+    for name in SPINE:
+        parent = matrices[name] = parent @ move(angles[name], pivots[name], pivots[name])
+    return matrices
+
 def free_pose(p):
     """Any exercise given as joint angles (degrees, positive = flexion) at its start and end.
     The pelvis stays upright in the body's frame; `world` places the body so that one joint
@@ -297,13 +346,18 @@ def free_pose(p):
     joint = {'shoulder': SHOULDER, 'hip': HIP, 'ball': BALL}[anchor['joint']]
     # `roll` turns the lying body about its long axis, to put it on one side
     pitch = axis_rot((0, 1, 0), value('body', 'roll')) @ rot(value('body', 'pitch'))
-    segment = {'shoulder': 'trunk', 'hip': 'trunk', 'ball': 'toes'}[anchor['joint']]
+    segment = {'shoulder': 'thorax', 'hip': 'trunk', 'ball': 'toes'}[anchor['joint']]
     # `endAt` lets the fixed joint travel in a straight line, as in a wall sit or a dip
     at = lerp(np.array(anchor['at'], float), np.array(anchor.get('endAt', anchor['at']), float), depth)
     def world_for(point):
         return about(pitch, point, lerp(point, at, into))
     # planted feet need the world first; they are only used with an anchor on the trunk
-    assert 'plant' not in MOTION or segment == 'trunk'
+    assert 'plant' not in MOTION or segment != 'toes'
+    spine = {key: value('spine', key) for key in ('lumbar', 'cervical', 'nod')}
+    assert not (any(spine.values()) and segment == 'thorax' and 'wrist' in MOTION.get('plant', {})), \
+        'a spine curve with hands planted needs the shoulder worked out in the thorax frame'
+    bent = spine_chain(np.eye(4), *spine.values())
+    t_thorax = bent['thorax']
     inverse = np.linalg.inv(world_for(joint))
     sides, angles_by_side = {}, {}
     for side in MOTION['sides']:
@@ -324,7 +378,7 @@ def free_pose(p):
             t_shank = t_thigh @ move(knee_flex, KNEE, KNEE)
             t_foot = t_shank @ move(-value(leg, 'dorsiflexion'), ANKLE, ANKLE)
             t_toes = t_foot @ move(-value(leg, 'toes'), BALL, BALL)
-        upper = about(axis_rot((0, 1, 0), value(arm, 'abduction')) @ rot(-value(arm, 'shoulder')), SHOULDER, SHOULDER)
+        upper = t_thorax @ about(axis_rot((0, 1, 0), value(arm, 'abduction')) @ rot(-value(arm, 'shoulder')), SHOULDER, SHOULDER)
         lower = upper @ move(-value(arm, 'elbow'), ELBOW, ELBOW)
         radius = lower @ pronation(value(arm, 'pronation'))
         hand = radius @ move(-value(arm, 'wrist'), WRIST, WRIST)
@@ -347,16 +401,25 @@ def free_pose(p):
                 return angle_between(palm, flat @ np.array([0.0, -1, 0]))
             radius = lower @ pronation(min(range(-180, 181), key=palm_error) * into)
             hand = about(part(flat), WRIST, apply(radius, WRIST))
-        sides[side] = {'foot': t_foot, 'toes': t_toes, 'shank': t_shank, 'thigh': t_thigh,
+        sides[side] = {'foot': t_foot, 'toes': t_toes, 'shank': t_shank, 'thigh': t_thigh, **bent,
                        'patella': t_thigh @ move(knee_flex * 0.7, KNEE, KNEE), 'trunk': np.eye(4),
                        'arm': upper, 'ulna': lower, 'radius': radius, 'hand': hand}
         angles_by_side[side] = {'Quadril': hip_flex, 'Joelho': knee_flex, 'Ombro': shoulder_flex,
                                 'Cotovelo': elbow_flex, 'Tornozelo': value(leg, 'dorsiflexion'),
-                                'Abdução': value(leg, 'abduction')}
+                                'Abdução': value(leg, 'abduction'), 'Lombar': spine['lumbar'],
+                                'Pescoço': spine['cervical']}
     world = world_for(apply(sides['r'][segment], joint))
     return sides, world, {label: angles_by_side['r'][label] for label in MOTION['readout']}
 
-pose = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}[MOTION['type']]
+POSES = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}
+
+def pose_for(motion_type):
+    def posed(p):
+        sides, world, angles = POSES[motion_type](p)
+        return with_spine(sides), world, angles
+    return posed
+
+pose = pose_for(MOTION['type'])
 MIRROR = np.diag([-1.0, 1, 1, 1])
 
 def side_world(world, side):
@@ -373,7 +436,7 @@ def clearance(stored, detail=False):
     """How far the bones go below the floor (z = 0) or into a prop, in mm, over the whole movement."""
     boxes = [(np.array([px, -pz, py]) - np.array([w, d, h]) / 2, np.array([px, -pz, py]) + np.array([w, d, h]) / 2)
              for (w, h, d), (px, py, pz) in ((p['box'], p['at']) for p in EX.get('props', []))]
-    rest = {n: (coords(m), segment_of(n) if n.endswith('.r') else 'trunk') for n, m in bones.items()}
+    rest = {n: (coords(m), segment_of(n)) for n, m in bones.items()}
     floor, prop, worst = 0.0, 0.0, {}
     for sides, world, _ in stored:
         clouds = [(n, apply(world @ sides['r'][seg], co)) for n, (co, seg) in rest.items()]
@@ -402,7 +465,7 @@ if os.environ.get('CLEARANCE_ONLY'):
     for path in os.environ['CLEARANCE_ONLY'].split(','):
         EX = json.load(open(path, encoding='utf-8'))
         MOTION = EX['motion']
-        pose = {'squat': squat_pose, 'lunge': lunge_pose, 'pushup': pushup_pose, 'free': free_pose}[MOTION['type']]
+        pose = pose_for(MOTION['type'])
         print('CLEARANCE', path, clearance([pose(i / (DEPTHS - 1)) for i in range(DEPTHS)], detail=True))
     raise SystemExit(0)
 
@@ -442,18 +505,44 @@ def neighbours(values, edges):
     np.add.at(total, edges[:, 1], values[edges[:, 0]])
     return total
 
+def spine_weights(points):
+    """Skin over the spine by nearness to bone: a vertex follows the segments whose bones are close to it
+    (inverse distance cubed). An abdominal wall far in front of the vertebrae follows the ribs and the
+    pelvis, a muscle beside the vertebrae follows them one by one."""
+    names = {s: [n for n in bones if segment_of(n) == s] for s in SPINE + ['trunk']}
+    distance = {}
+    for segment, members in names.items():
+        tree = kdtree.KDTree(sum(len(bones[n].vertices) for n in members))
+        i = 0
+        for n in members:
+            for v in bones[n].vertices:
+                tree.insert(v.co, i)
+                i += 1
+        tree.balance()
+        distance[segment] = np.array([tree.find(Vector(p))[2] for p in points])
+    w = {s: 1 / (d + 0.01) ** 3 for s, d in distance.items()}
+    total = sum(w.values())
+    return {s: v / total for s, v in w.items()}
+
 def weights_for(piece, points, edges, degree):
     kind, z = piece['kind'], points[:, 2]
     below = lambda band: smooth01((band[0] - z) / (band[0] - band[1]))
-    if kind in ('hipFemur', 'rectus', 'hamstring', 'trunkArm', 'tricepsLong'):
+    if kind in ('hipFemur', 'spineFemur', 'rectus', 'hamstring', 'trunkArm', 'tricepsLong'):
         u = attachment_field(piece, points, edges, degree)
-    if kind == 'trunkArm':
+    if kind == 'spine':
+        w = spine_weights(points)
+    elif kind == 'spineFemur':
+        # from the lumbar spine to the thigh (psoas): the spine skin above, the thigh below
         a = smooth01(u)
-        w = {'trunk': 1 - a, 'arm': a}
+        w = {s: (1 - a) * v for s, v in spine_weights(points).items()}
+        w['thigh'] = a
+    elif kind == 'trunkArm':
+        a = smooth01(u)
+        w = {'thorax': 1 - a, 'arm': a}
     elif kind in ('tricepsLong', 'tricepsShort'):
         top = smooth01(1 - u / 0.3) if kind == 'tricepsLong' else np.zeros(len(z))
         low = below(ELBOW_BAND)
-        w = {'trunk': top, 'arm': (1 - top) * (1 - low), 'ulna': (1 - top) * low}
+        w = {'thorax': top, 'arm': (1 - top) * (1 - low), 'ulna': (1 - top) * low}
     elif kind == 'hipFemur':
         a = smooth01(u)
         w = {'trunk': 1 - a, 'thigh': a}
@@ -533,7 +622,7 @@ moving = []
 for piece in pieces:
     o = decimated(piece['node'], piece['mesh'], MUSCLE_RATIO)
     piece['object'] = o
-    if piece['kind'] == 'trunk':
+    if piece['kind'] in ('trunk', 'thorax'):
         continue
     points = coords(o.data)
     edges = np.array([e.vertices for e in o.data.edges])
@@ -621,16 +710,14 @@ def merged(name, meshes):
 
 grouped = {}
 for name, mesh in bones.items():
-    key = 'bone-' + (segment_of(name) if name.endswith('.r') else 'midline')
-    if not name.endswith('.r'):
-        assert segment_of(name) == 'trunk', name
+    key = 'bone-' + ('' if name.endswith('.r') else 'midline-') + segment_of(name)
     small = decimated('tmp', mesh, BONE_RATIO)
     grouped.setdefault(key, []).append(small.data)
     bpy.data.objects.remove(small)
 bone_objects = {key: add(key, merged(key, meshes)) for key, meshes in grouped.items()}
 
 def segment_of_node(key):
-    return 'trunk' if key == 'bone-midline' else key.split('-', 1)[1]
+    return key.rsplit('-', 1)[1]
 
 # ---- optional check renders ----
 if renders:
@@ -669,7 +756,7 @@ if renders:
         copies[key] = o
         return o
     for key, o in bone_objects.items():
-        if key != 'bone-midline':
+        if not key.startswith('bone-midline'):
             duplicate(key, o, True)
     shades = [(0.75, 0.12, 0.1, 1), (0.95, 0.45, 0.2, 1), (0.6, 0.1, 0.4, 1), (0.2, 0.4, 0.8, 1)]
     for muscle in moving:
@@ -683,13 +770,13 @@ if renders:
         for key, o in bone_objects.items():
             segment = segment_of_node(key)
             put(o, apply(world @ sides['r'][segment], rest_bones[key]))
-            if key != 'bone-midline':
+            if not key.startswith('bone-midline'):
                 put(copies[key], apply(side_world(world, 'l') @ other[segment], rest_bones[key]) * mirror)
         for piece in pieces:
-            if piece['kind'] == 'trunk':
-                points = apply(world @ sides['r']['trunk'], piece['trunk_rest'])
+            if piece['kind'] in ('trunk', 'thorax'):
+                points = apply(world @ sides['r'][piece['kind']], piece['trunk_rest'])
                 put(piece['object'], points)
-                flipped = apply(side_world(world, 'l') @ other['trunk'], piece['trunk_rest'])
+                flipped = apply(side_world(world, 'l') @ other[piece['kind']], piece['trunk_rest'])
                 put(copies[piece['node']], flipped * mirror)
         for muscle in moving:
             if muscle['side'] == 'r':

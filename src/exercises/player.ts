@@ -5,7 +5,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { muscleNode, type Exercise, type ExerciseManifest, type Segment } from './types.ts'
+import { muscleNode, RIGID_KINDS, type Exercise, type ExerciseManifest, type Segment } from './types.ts'
 import { blend, valueAt } from './timeline.ts'
 
 export const ROLE_COLORS = { principal: '#e0523c', apoio: '#4f8fe0' } as const
@@ -97,14 +97,16 @@ export async function createPlayer(container: HTMLElement, exercise: Exercise) {
 
   for (const segment of Object.keys(manifest.segments) as Segment[])
     if (found.has(`bone-${segment}`)) place(`bone-${segment}`, [right, left], materials.bone, segment)
-  place('bone-midline', [midline], materials.bone, 'trunk')
+  for (const segment of Object.keys(manifest.segments) as Segment[])
+    if (found.has(`bone-midline-${segment}`)) place(`bone-midline-${segment}`, [midline], materials.bone, segment)
   for (const group of exercise.groups) {
     for (const piece of group.pieces) {
       const node = muscleNode(piece.name)
       const look = materials[group.role]
       // two-sided movements ship a separate shape for each deforming left muscle
-      const meshes = piece.kind === 'trunk'
-        ? place(node, [right, left], look, 'trunk')
+      const rigid = RIGID_KINDS[piece.kind]
+      const meshes = rigid
+        ? place(node, [right, left], look, rigid)
         : manifest.leftSegments
           ? [...place(node, [right], look, null), ...place(`left-${node}`, [left], look, null)]
           : place(node, [right, left], look, null)
